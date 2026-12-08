@@ -1,0 +1,47 @@
+schema_version: v1alpha1
+experiment_id: e2e_m1_core
+sandbox_platform:
+  default_provider: kuasar
+  providers:
+    kuasar:
+      type: kuasar_sandbox
+      enabled: true
+      aggregate_release: release-v0.2.2
+      e2b:
+        mode: sdk_bridge
+        bridge_uds: /tmp/sandbox-bench-e2b.sock
+        api_endpoint: https://REPLACE_WITH_NODE_API
+        api_key_file: /REPLACE_WITH_CREDENTIAL_REFERENCE
+        sdk_package: e2b
+        sdk_version: 2.25.1
+        timeout_seconds: 300
+      guest_control:
+        mode: platform_exec
+        agent_binary: /usr/local/bin/sandbox-bench-agent
+      template_bindings:
+        - {template_id: REPLACE_TEMPLATE_1CPU, vcpu_count: 1, memory_mib: 4096, guest_agent_version: v1, content_hash: agent-v1-content, ready: true}
+        - {template_id: REPLACE_TEMPLATE_2CPU, vcpu_count: 2, memory_mib: 4096, guest_agent_version: v1, content_hash: agent-v1-content, ready: true}
+        - {template_id: REPLACE_TEMPLATE_4CPU, vcpu_count: 4, memory_mib: 4096, guest_agent_version: v1, content_hash: agent-v1-content, ready: true}
+matrix:
+  vcpu_counts: [1, 2, 4]
+  active_densities: [1]
+  numa_modes: [platform_default]
+  neighbor_profiles: [idle]
+  pressure_levels: [L0]
+workloads:
+  - {id: WL-CPU-S, version: v1, cache_state: hot, content_hash: agent-v1-content, slo_ms: 5000, success_rate_min: 0.99}
+  - {id: WL-CPU-P, version: v1, cache_state: hot, content_hash: agent-v1-content, slo_ms: 5000, success_rate_min: 0.99}
+workload: {id: WL-CPU-S, version: v1, cache_state: hot, content_hash: agent-v1-content, slo_ms: 5000, success_rate_min: 0.99}
+guest: {agent_version: v1, memory_mib: 4096}
+execution:
+  mode: smoke
+  independent_runs: 1
+  tasks_per_cell: 2
+  warmup_tasks: 0
+  arrival: open_loop
+  arrival_interval_ms: 10
+  randomize_cell_order: true
+  timeout_seconds: 120
+statistics: {confidence_level: 0.95, bootstrap_samples: 200, report_p99: false, min_p99_samples: 100}
+storage: {mode: platform_default}
+cleanup: {always: true, keep_on_failure: false}

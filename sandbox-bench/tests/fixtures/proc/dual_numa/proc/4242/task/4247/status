@@ -1,0 +1,5 @@
+Name:	vCPU0
+Tgid:	4242
+Pid:	4247
+Cpus_allowed_list:	2-5
+Mems_allowed_list:	0

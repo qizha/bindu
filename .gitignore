@@ -1,0 +1,28 @@
+# 上游组件仓库（独立 clone，有自己的 remote，不入本仓库）
+/accelerator/
+/cloud-hypervisor/
+/connector/
+/erofs-utils/
+/go-erofs/
+/guest-runtime/
+/kuasar-sandbox/
+/linux/
+/orchestrator/
+/rocksdb/
+/sandboxer/
+/.github/
+
+# 实验产物（体量大，可重新生成）
+sandbox-bench/runs/
+sandbox-bench/.sandbox-bench/
+sandbox-bench/build/
+
+# 站点凭据与敏感配置（本地持有，不入库）
+deploy/ks-site/credentials.env
+deploy/ks-site/e2b_api_key
+deploy/ks-site/bridge.json
+
+# 常规
+*.log
+__pycache__/
+.pytest_cache/

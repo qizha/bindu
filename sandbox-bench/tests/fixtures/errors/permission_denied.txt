@@ -1,0 +1,1 @@
+permission denied is injected by ReaderFunc; tests never rely on host permissions

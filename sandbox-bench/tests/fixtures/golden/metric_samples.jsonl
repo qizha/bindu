@@ -1,0 +1,1 @@
+{"timestamp":"2026-01-01T00:00:00Z","run_id":"golden","cell_id":"core-1","provider":"fake","host_id":"host","sandbox_id":"sb1","source":"fixture","entity_type":"sandbox","entity_id":"sb1","metric_name":"pmu.remote","value":null,"unit":"events","labels":{},"quality":"unsupported","error":"virtual PMU not exposed"}

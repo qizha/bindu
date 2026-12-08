@@ -1,0 +1,2 @@
+00400000 default file=/guest/local.img N0=256
+00800000 default file=/guest/local.img N0=16

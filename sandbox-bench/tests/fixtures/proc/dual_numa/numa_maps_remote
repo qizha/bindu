@@ -1,0 +1,2 @@
+00400000 default file=/guest/remote.img N0=16 N1=128
+00800000 default file=/guest/remote.img N1=112

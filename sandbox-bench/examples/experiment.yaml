@@ -1,0 +1,34 @@
+schema_version: v1alpha1
+experiment_id: m0_example
+sandbox_platform:
+  default_provider: kuasar
+  providers:
+    kuasar:
+      type: kuasar_sandbox
+      enabled: true
+      aggregate_release: deployment-release-tag
+      e2b:
+        mode: sdk_bridge
+        bridge_uds: /run/agent-sandbox-bench/kuasar-e2b.sock
+        api_endpoint: https://deployment.invalid
+        api_key_file: /etc/agent-sandbox-bench/kuasar-api-key
+        sdk_package: e2b
+        sdk_version: pinned-version
+        timeout_seconds: 300
+matrix:
+  vcpu_counts: [1]
+  active_densities: [1]
+  numa_modes: [platform_default]
+  neighbor_profiles: [idle]
+  pressure_levels: [L0]
+workload:
+  id: WL-MIX
+  version: v1
+  cache_state: hot
+  slo_ms: 5000
+  success_rate_min: 0.99
+guest:
+  agent_version: v1
+  memory_mib: 4096
+execution:
+  mode: smoke

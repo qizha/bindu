@@ -1,0 +1,42 @@
+api:
+  domain: ks-site.local
+  listen: 0.0.0.0:3000
+encryption_key: "a1f175976d0dcd87cfe4524533868e7312becbbe322115253963aae8c2f8ea45"
+checkpoint:
+  mode: bundle
+  remote:
+    manifest: true
+    ref_location_parent: file:///var/lib/node-infra/site/publications
+sandbox:
+  boot:
+    overlay_diff_template: "mkfs://ext4?size=4GiB"
+  resources:
+    capacity:
+      cpu: 2
+      memory: 2GiB
+resource_listen:
+  enabled: true
+  pools:
+    - name: default
+      allocatable:
+        cpu: 5
+        memory: 7GiB
+units:
+  runner_pools:
+    - name: r0
+      resource_pool: default
+      unit: sandbox-runner@.service
+      size: 2
+      capacity: 8
+  builder_pools:
+    - name: b0
+      resource_pool: default
+      unit: sandbox-builder@.service
+      size: 0
+      capacity: 1
+builder:
+  insecure_registry: true
+  diff_template: "mkfs://ext4?size=8GiB"
+  admission:
+    execution:
+      max_builds: 1

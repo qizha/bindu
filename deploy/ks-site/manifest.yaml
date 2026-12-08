@@ -1,0 +1,5 @@
+manifest: {}
+store: {endpoint: ''}
+cache: {endpoint: ''}
+crypto: {local: 'off', chunk: aes, manifest: aes}
+chunker: {mode: cdc, cdc: {min: 128KiB, avg: 512KiB, max: 1MiB}}

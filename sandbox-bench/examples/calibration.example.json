@@ -1,0 +1,35 @@
+{
+  "schema_version": "calibration/v1alpha1",
+  "example_only": true,
+  "key": {
+    "host_fingerprint": "sha256-of-normalized-cpu-topology",
+    "kernel": "deployment-kernel-release",
+    "platform_release": "release-v0.2.2",
+    "guest_agent_version": "v1",
+    "guest_image": "template-content-digest",
+    "filesystem": "ext4",
+    "storage": "device-and-mount-digest",
+    "profile_version": "v1",
+    "workload_version": "v1",
+    "cgroup": "v2",
+    "smt": true,
+    "frequency_policy": "deployment-measured-policy"
+  },
+  "created_at": "2000-01-01T00:00:00Z",
+  "idle_baseline": {},
+  "levels": {
+    "L1": {
+      "cpu": {
+        "kind": "cpu",
+        "parameters": {"workers": 1, "target": 100},
+        "open_loop": true,
+        "target": {"runnable_workers": 1, "cpu_duty_cycle": 1},
+        "measured_mean": {"runnable_workers": 1, "cpu_duty_cycle": 0.98},
+        "measured_p95": {"runnable_workers": 1, "cpu_duty_cycle": 1},
+        "tolerance": {"runnable_workers": 0.2, "cpu_duty_cycle": 0.196},
+        "stability": "stable",
+        "independent_runs": 2
+      }
+    }
+  }
+}
