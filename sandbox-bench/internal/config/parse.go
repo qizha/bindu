@@ -12,12 +12,15 @@ import (
 	"strings"
 
 	"gopkg.in/yaml.v3"
+
+	"sandbox-bench/internal/workload"
 )
 
 func defaults() Experiment {
 	return Experiment{
 		SchemaVersion: "v1alpha1", Seed: 42,
-		Execution:  ExecutionConfig{IndependentRuns: 5, TasksPerCell: 200, WarmupTasks: 10, Arrival: "open_loop", RandomizeCellOrder: true, TimeoutSeconds: 120, Mode: "formal"},
+		Workload:   WorkloadConfig{Version: workload.VersionV1},
+		Execution:  ExecutionConfig{IndependentRuns: 5, TasksPerCell: 12, WarmupTasks: 2, WarmupRuns: 1, Arrival: "open_loop", RandomizeCellOrder: true, TimeoutSeconds: 600, Mode: "formal"},
 		Statistics: StatisticsConfig{ConfidenceLevel: .95, BootstrapSamples: 2000, MinP99Samples: 100},
 		Collectors: CollectorConfig{Proc: true, Cgroup: true, Guest: true, Perf: "auto", EBPF: "auto"},
 		Storage:    StorageConfig{Mode: "platform_default"}, Cleanup: CleanupConfig{Always: true},

@@ -28,17 +28,18 @@ matrix:
   numa_modes: [platform_default]
   neighbor_profiles: [idle]
   pressure_levels: [L0]
-workload: {id: WL-MIX, version: v1, cache_state: hot, content_hash: agent-v1-content, slo_ms: 5000, success_rate_min: 0.99}
+workload: {id: WL-MIX, version: v2, cache_state: hot, content_hash: agent-v1-content, slo_ms: 90000, success_rate_min: 0.99}
 guest: {agent_version: v1, memory_mib: 2048}
 execution:
   mode: formal
   independent_runs: 5
-  tasks_per_cell: 200
-  warmup_tasks: 10
+  tasks_per_cell: 10
+  warmup_tasks: 2
+  warmup_runs: 1
   arrival: open_loop
   arrival_interval_ms: 10
   randomize_cell_order: true
-  timeout_seconds: 120
+  timeout_seconds: 3600
 statistics: {confidence_level: 0.95, bootstrap_samples: 2000, report_p99: false, min_p99_samples: 100}
 storage: {mode: platform_default}
 cleanup: {always: true, keep_on_failure: false}

@@ -9,12 +9,12 @@
     "filesystem": "declared-by-template",
     "storage": "",
     "profile_version": "v1",
-    "workload_version": "v1",
+    "workload_version": "v2",
     "cgroup": "v2",
     "smt": false,
     "frequency_policy": "unverified"
   },
-  "created_at": "2026-12-08T11:19:25.013787381Z",
+  "created_at": "2026-12-08T16:58:51.193205097Z",
   "idle_baseline": {
     "runnable_workers": 0,
     "cpu_duty_cycle": 0,
@@ -37,7 +37,7 @@
         "open_loop": true,
         "target": {
           "runnable_workers": 1,
-          "cpu_duty_cycle": 0.9711495181082237,
+          "cpu_duty_cycle": 0.9953417192896482,
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
@@ -48,7 +48,7 @@
         },
         "measured_mean": {
           "runnable_workers": 1,
-          "cpu_duty_cycle": 0.9690780944161026,
+          "cpu_duty_cycle": 0.980725337056666,
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
@@ -59,7 +59,7 @@
         },
         "measured_p95": {
           "runnable_workers": 1,
-          "cpu_duty_cycle": 0.9711495181082237,
+          "cpu_duty_cycle": 0.9953417192896482,
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
@@ -70,7 +70,7 @@
         },
         "tolerance": {
           "runnable_workers": 0.2,
-          "cpu_duty_cycle": 0.19381561888322052,
+          "cpu_duty_cycle": 0.1961450674113332,
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
@@ -96,7 +96,7 @@
           "memory_working_set": 0,
           "memory_bandwidth": 0,
           "metadata_ops_per_second": 0,
-          "file_bandwidth": 47544094.228442505,
+          "file_bandwidth": 47446343.98683689,
           "io_queue_depth": 1,
           "fsync_frequency": 0
         },
@@ -107,7 +107,7 @@
           "memory_working_set": 0,
           "memory_bandwidth": 0,
           "metadata_ops_per_second": 0,
-          "file_bandwidth": 47439005.71833547,
+          "file_bandwidth": 47466992.59245117,
           "io_queue_depth": 1,
           "fsync_frequency": 0
         },
@@ -118,7 +118,7 @@
           "memory_working_set": 0,
           "memory_bandwidth": 0,
           "metadata_ops_per_second": 0,
-          "file_bandwidth": 47544094.228442505,
+          "file_bandwidth": 47446343.98683689,
           "io_queue_depth": 1,
           "fsync_frequency": 0
         },
@@ -129,7 +129,7 @@
           "memory_working_set": 0,
           "memory_bandwidth": 0,
           "metadata_ops_per_second": 0,
-          "file_bandwidth": 9487801.143667094,
+          "file_bandwidth": 9493398.518490234,
           "io_queue_depth": 0.2,
           "fsync_frequency": 0
         },
@@ -152,7 +152,7 @@
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
-          "fsync_frequency": 180.6381497086012
+          "fsync_frequency": 181.98679127417205
         },
         "measured_mean": {
           "runnable_workers": 0,
@@ -163,7 +163,7 @@
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
-          "fsync_frequency": 179.72303474641268
+          "fsync_frequency": 181.9043469583243
         },
         "measured_p95": {
           "runnable_workers": 0,
@@ -174,7 +174,7 @@
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
-          "fsync_frequency": 180.6381497086012
+          "fsync_frequency": 181.98679127417205
         },
         "tolerance": {
           "runnable_workers": 0,
@@ -185,7 +185,7 @@
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
-          "fsync_frequency": 35.94460694928254
+          "fsync_frequency": 36.380869391664866
         },
         "stability": "stable",
         "independent_runs": 2
@@ -202,7 +202,7 @@
           "cpu_duty_cycle": 0,
           "resident_memory": 1048576,
           "memory_working_set": 1048576,
-          "memory_bandwidth": 102170.43293495584,
+          "memory_bandwidth": 102161.73616413004,
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
@@ -213,7 +213,7 @@
           "cpu_duty_cycle": 0,
           "resident_memory": 1048576,
           "memory_working_set": 1048576,
-          "memory_bandwidth": 102163.51157524594,
+          "memory_bandwidth": 102238.76848726875,
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
@@ -224,7 +224,7 @@
           "cpu_duty_cycle": 0,
           "resident_memory": 1048576,
           "memory_working_set": 1048576,
-          "memory_bandwidth": 102170.43293495584,
+          "memory_bandwidth": 102161.73616413004,
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
@@ -235,7 +235,7 @@
           "cpu_duty_cycle": 0,
           "resident_memory": 209715.2,
           "memory_working_set": 209715.2,
-          "memory_bandwidth": 20432.702315049188,
+          "memory_bandwidth": 20447.75369745375,
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
@@ -311,7 +311,7 @@
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
-          "metadata_ops_per_second": 99.87434633707227,
+          "metadata_ops_per_second": 99.70231058584322,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
           "fsync_frequency": 0
@@ -322,7 +322,7 @@
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
-          "metadata_ops_per_second": 99.81119973133795,
+          "metadata_ops_per_second": 99.79168436298646,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
           "fsync_frequency": 0
@@ -333,7 +333,7 @@
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
-          "metadata_ops_per_second": 99.87434633707227,
+          "metadata_ops_per_second": 99.70231058584322,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
           "fsync_frequency": 0
@@ -344,7 +344,7 @@
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
-          "metadata_ops_per_second": 19.96223994626759,
+          "metadata_ops_per_second": 19.958336872597293,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
           "fsync_frequency": 0
@@ -363,7 +363,7 @@
         "open_loop": true,
         "target": {
           "runnable_workers": 2,
-          "cpu_duty_cycle": 0.9641203690719472,
+          "cpu_duty_cycle": 0.9499106464357528,
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
@@ -374,7 +374,7 @@
         },
         "measured_mean": {
           "runnable_workers": 2,
-          "cpu_duty_cycle": 0.9626470261831949,
+          "cpu_duty_cycle": 0.9616008075358546,
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
@@ -385,7 +385,7 @@
         },
         "measured_p95": {
           "runnable_workers": 2,
-          "cpu_duty_cycle": 0.9641203690719472,
+          "cpu_duty_cycle": 0.9499106464357528,
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
@@ -396,7 +396,7 @@
         },
         "tolerance": {
           "runnable_workers": 0.4,
-          "cpu_duty_cycle": 0.19252940523663897,
+          "cpu_duty_cycle": 0.19232016150717093,
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
@@ -422,7 +422,7 @@
           "memory_working_set": 0,
           "memory_bandwidth": 0,
           "metadata_ops_per_second": 0,
-          "file_bandwidth": 86721452.54293364,
+          "file_bandwidth": 86337707.54329555,
           "io_queue_depth": 1,
           "fsync_frequency": 0
         },
@@ -433,7 +433,7 @@
           "memory_working_set": 0,
           "memory_bandwidth": 0,
           "metadata_ops_per_second": 0,
-          "file_bandwidth": 86696701.56328756,
+          "file_bandwidth": 86167488.25372985,
           "io_queue_depth": 1,
           "fsync_frequency": 0
         },
@@ -444,7 +444,7 @@
           "memory_working_set": 0,
           "memory_bandwidth": 0,
           "metadata_ops_per_second": 0,
-          "file_bandwidth": 86721452.54293364,
+          "file_bandwidth": 86337707.54329555,
           "io_queue_depth": 1,
           "fsync_frequency": 0
         },
@@ -455,7 +455,7 @@
           "memory_working_set": 0,
           "memory_bandwidth": 0,
           "metadata_ops_per_second": 0,
-          "file_bandwidth": 17339340.312657513,
+          "file_bandwidth": 17233497.65074597,
           "io_queue_depth": 0.2,
           "fsync_frequency": 0
         },
@@ -478,7 +478,7 @@
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
-          "fsync_frequency": 246.56994884555522
+          "fsync_frequency": 249.27370271733264
         },
         "measured_mean": {
           "runnable_workers": 0,
@@ -489,7 +489,7 @@
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
-          "fsync_frequency": 247.24054504666896
+          "fsync_frequency": 249.26913459247103
         },
         "measured_p95": {
           "runnable_workers": 0,
@@ -500,7 +500,7 @@
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
-          "fsync_frequency": 246.56994884555522
+          "fsync_frequency": 249.27370271733264
         },
         "tolerance": {
           "runnable_workers": 0,
@@ -511,7 +511,7 @@
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
-          "fsync_frequency": 49.44810900933379
+          "fsync_frequency": 49.85382691849421
         },
         "stability": "stable",
         "independent_runs": 2
@@ -528,7 +528,7 @@
           "cpu_duty_cycle": 0,
           "resident_memory": 2097152,
           "memory_working_set": 2097152,
-          "memory_bandwidth": 204521.09203028464,
+          "memory_bandwidth": 204258.75897033213,
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
@@ -539,7 +539,7 @@
           "cpu_duty_cycle": 0,
           "resident_memory": 2097152,
           "memory_working_set": 2097152,
-          "memory_bandwidth": 204478.03222150583,
+          "memory_bandwidth": 204267.10767328143,
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
@@ -550,7 +550,7 @@
           "cpu_duty_cycle": 0,
           "resident_memory": 2097152,
           "memory_working_set": 2097152,
-          "memory_bandwidth": 204521.09203028464,
+          "memory_bandwidth": 204258.75897033213,
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
@@ -561,7 +561,7 @@
           "cpu_duty_cycle": 0,
           "resident_memory": 419430.4,
           "memory_working_set": 419430.4,
-          "memory_bandwidth": 40895.60644430117,
+          "memory_bandwidth": 40853.421534656285,
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
@@ -637,7 +637,7 @@
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
-          "metadata_ops_per_second": 199.96413893123443,
+          "metadata_ops_per_second": 199.56800262851016,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
           "fsync_frequency": 0
@@ -648,7 +648,7 @@
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
-          "metadata_ops_per_second": 199.76489289878612,
+          "metadata_ops_per_second": 199.71526933759313,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
           "fsync_frequency": 0
@@ -659,7 +659,7 @@
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
-          "metadata_ops_per_second": 199.96413893123443,
+          "metadata_ops_per_second": 199.56800262851016,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
           "fsync_frequency": 0
@@ -670,7 +670,7 @@
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
-          "metadata_ops_per_second": 39.95297857975723,
+          "metadata_ops_per_second": 39.94305386751863,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
           "fsync_frequency": 0
@@ -689,7 +689,7 @@
         "open_loop": true,
         "target": {
           "runnable_workers": 3,
-          "cpu_duty_cycle": 0.9047282085993681,
+          "cpu_duty_cycle": 0.9347157131288472,
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
@@ -700,7 +700,7 @@
         },
         "measured_mean": {
           "runnable_workers": 3,
-          "cpu_duty_cycle": 0.9011263349053256,
+          "cpu_duty_cycle": 0.9177505318448328,
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
@@ -711,7 +711,7 @@
         },
         "measured_p95": {
           "runnable_workers": 3,
-          "cpu_duty_cycle": 0.9047282085993681,
+          "cpu_duty_cycle": 0.9347157131288472,
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
@@ -722,7 +722,7 @@
         },
         "tolerance": {
           "runnable_workers": 0.6000000000000001,
-          "cpu_duty_cycle": 0.1802252669810651,
+          "cpu_duty_cycle": 0.18355010636896657,
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
@@ -748,7 +748,7 @@
           "memory_working_set": 0,
           "memory_bandwidth": 0,
           "metadata_ops_per_second": 0,
-          "file_bandwidth": 127003929.32419044,
+          "file_bandwidth": 123396166.28599113,
           "io_queue_depth": 1,
           "fsync_frequency": 0
         },
@@ -759,7 +759,7 @@
           "memory_working_set": 0,
           "memory_bandwidth": 0,
           "metadata_ops_per_second": 0,
-          "file_bandwidth": 129727691.64932278,
+          "file_bandwidth": 127679868.37474597,
           "io_queue_depth": 1,
           "fsync_frequency": 0
         },
@@ -770,7 +770,7 @@
           "memory_working_set": 0,
           "memory_bandwidth": 0,
           "metadata_ops_per_second": 0,
-          "file_bandwidth": 127003929.32419044,
+          "file_bandwidth": 123396166.28599113,
           "io_queue_depth": 1,
           "fsync_frequency": 0
         },
@@ -781,7 +781,7 @@
           "memory_working_set": 0,
           "memory_bandwidth": 0,
           "metadata_ops_per_second": 0,
-          "file_bandwidth": 25945538.329864558,
+          "file_bandwidth": 25535973.674949195,
           "io_queue_depth": 0.2,
           "fsync_frequency": 0
         },
@@ -804,7 +804,7 @@
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
-          "fsync_frequency": 331.1764820982415
+          "fsync_frequency": 329.90143892102583
         },
         "measured_mean": {
           "runnable_workers": 0,
@@ -815,7 +815,7 @@
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
-          "fsync_frequency": 333.80821120157105
+          "fsync_frequency": 326.23573760866975
         },
         "measured_p95": {
           "runnable_workers": 0,
@@ -826,7 +826,7 @@
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
-          "fsync_frequency": 331.1764820982415
+          "fsync_frequency": 329.90143892102583
         },
         "tolerance": {
           "runnable_workers": 0,
@@ -837,7 +837,7 @@
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
-          "fsync_frequency": 66.76164224031422
+          "fsync_frequency": 65.24714752173395
         },
         "stability": "stable",
         "independent_runs": 2
@@ -854,7 +854,7 @@
           "cpu_duty_cycle": 0,
           "resident_memory": 3145728,
           "memory_working_set": 3145728,
-          "memory_bandwidth": 304583.34730703634,
+          "memory_bandwidth": 306905.8413010013,
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
@@ -865,7 +865,7 @@
           "cpu_duty_cycle": 0,
           "resident_memory": 3145728,
           "memory_working_set": 3145728,
-          "memory_bandwidth": 305059.36329461844,
+          "memory_bandwidth": 306159.52213153103,
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
@@ -876,7 +876,7 @@
           "cpu_duty_cycle": 0,
           "resident_memory": 3145728,
           "memory_working_set": 3145728,
-          "memory_bandwidth": 304583.34730703634,
+          "memory_bandwidth": 306905.8413010013,
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
@@ -887,7 +887,7 @@
           "cpu_duty_cycle": 0,
           "resident_memory": 629145.6000000001,
           "memory_working_set": 629145.6000000001,
-          "memory_bandwidth": 61011.87265892369,
+          "memory_bandwidth": 61231.90442630621,
           "metadata_ops_per_second": 0,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
@@ -963,7 +963,7 @@
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
-          "metadata_ops_per_second": 299.2404118789915,
+          "metadata_ops_per_second": 299.47526094514825,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
           "fsync_frequency": 0
@@ -974,7 +974,7 @@
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
-          "metadata_ops_per_second": 299.51509926555826,
+          "metadata_ops_per_second": 299.54097874868324,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
           "fsync_frequency": 0
@@ -985,7 +985,7 @@
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
-          "metadata_ops_per_second": 299.2404118789915,
+          "metadata_ops_per_second": 299.47526094514825,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
           "fsync_frequency": 0
@@ -996,7 +996,7 @@
           "resident_memory": 0,
           "memory_working_set": 0,
           "memory_bandwidth": 0,
-          "metadata_ops_per_second": 59.90301985311166,
+          "metadata_ops_per_second": 59.90819574973665,
           "file_bandwidth": 0,
           "io_queue_depth": 0,
           "fsync_frequency": 0

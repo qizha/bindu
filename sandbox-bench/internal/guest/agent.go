@@ -117,7 +117,7 @@ func (a *Agent) Handle(ctx context.Context, req Request) (Response, error) {
 		started := time.Now()
 		result, err := workload.Run(ctx, req.Workload, root)
 		if err != nil {
-			response.TaskResult = domain.TaskResult{TaskID: req.IdempotencyKey, WorkloadID: req.Workload.ID, WorkloadVersion: req.Workload.Version, SubmitTime: started, AvailableTime: time.Now(), Success: false, QualityPass: false, Timeout: errors.Is(err, context.DeadlineExceeded), ErrorClass: errorClass(err), Valid: false}
+			response.TaskResult = domain.TaskResult{TaskID: req.IdempotencyKey, WorkloadID: req.Workload.ID, WorkloadVersion: string(req.Workload.Version), SubmitTime: started, AvailableTime: time.Now(), Success: false, QualityPass: false, Timeout: errors.Is(err, context.DeadlineExceeded), ErrorClass: errorClass(err), Valid: false}
 			return response, err
 		}
 		response.TaskResult = domain.TaskResult{TaskID: req.IdempotencyKey, WorkloadID: result.WorkloadID, WorkloadVersion: result.WorkloadVersion, InputHash: result.InputHash, SubmitTime: started, AvailableTime: time.Now(), AE2ELMS: result.TELMS, TELMS: result.TELMS, Success: true, QualityPass: result.QualityPass, SLOPass: true, ArtifactHash: result.ArtifactHash, GuestVCPUCount: runtime.NumCPU(), Valid: result.QualityPass}

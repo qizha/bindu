@@ -20,6 +20,8 @@ Responses preserve public IDs, exit codes and sanitized diagnostics. Errors carr
 
 `exec.duration_ms` is bridge/SDK execution time. It is never Guest TEL: TEL comes only from the Guest Agent's monotonic-clock `task_result.tel_ms`.
 
+For `exec`, the bridge passes the full remaining RFC 3339 `deadline` to `sandbox.commands.run` as its timeout. The Go adapter derives that deadline from `ExecRequest.Timeout` and the guest request carries the same value as `timeout_ms`; the formal WL-MIX v2 configuration uses 600 seconds end to end. There is no bridge-side 120-second cap.
+
 ## Run
 
 ```bash

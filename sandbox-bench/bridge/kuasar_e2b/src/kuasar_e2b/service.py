@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import shlex
+import sys
 import threading
 import time
 from collections import defaultdict
@@ -54,6 +55,7 @@ class BridgeService:
         except TimeoutError as error:
             return failure(request_id, BridgeError("timeout", sanitize(error)))
         except Exception as error:
+            print(f"[bridge] dispatch {method} failed: {type(error).__name__}: {error}", file=sys.stderr, flush=True)
             return failure(request_id, BridgeError("platform_error", sanitize(error)))
 
     def _dispatch(self, method: str, params: dict[str, Any], domain: DomainConfig, timeout: float) -> dict[str, Any]:
@@ -83,7 +85,32 @@ class BridgeService:
                 sandbox = self._client(domain).connect(domain, sandbox_id, timeout)
                 self._sandboxes[key] = sandbox
             if method == "exec":
-                return self._exec(sandbox, sandbox_id, params, timeout)
+                # Reconnect per exec: the cached Sandbox's envd access token
+                # goes stale after ~8 minutes, which kills long cells (v2
+                # tasks run ~65 s each, 10 per cell ≈ 11 min). A fresh
+                # connect() is a cheap control-plane handshake that issues a
+                # new token and refreshes the sandbox TTL; the sandbox itself
+                # keeps running untouched.
+                # Retry the connect up to 3 times: the platform occasionally
+                # fails a connect with a transient error (observed as
+                # instant platform_error mid-cell while the sandbox stays
+                # healthy — a bare SDK probe of the same pattern is 10/10
+                # green). A failed connect never dispatched an exec, so
+                # retrying it cannot double-run the workload.
+                fresh = None
+                last_error: Exception | None = None
+                for attempt in range(3):
+                    try:
+                        fresh = self._client(domain).connect(domain, sandbox_id, timeout)
+                        break
+                    except Exception as error:  # noqa: BLE001 - sanitize below
+                        last_error = error
+                        print(f"[bridge] connect attempt {attempt} for {sandbox_id} failed: {type(error).__name__}: {error}", file=sys.stderr, flush=True)
+                        time.sleep(1.5 * (attempt + 1))
+                if fresh is None:
+                    raise BridgeError("platform_error", sanitize(last_error)) from last_error
+                self._sandboxes[key] = fresh
+                return self._exec(fresh, sandbox_id, params, timeout)
             if method == "info":
                 return self._info(sandbox, sandbox_id)
             if method == "pause":
@@ -175,6 +202,16 @@ class BridgeService:
             raise BridgeError("platform_error", "exec command must be a string array")
         started = time.monotonic()
         result = sandbox.commands.run(shlex.join(command), timeout=timeout)
+        # Between workload tasks, drop the guest page cache: each WL-MIX task
+        # leaves ~300-500 MiB of deleted-file cache behind, and after ~470-560 s
+        # of accumulation the guest stops answering envd (observed 5x as
+        # platform_error at the same sandbox age; bare sleep probes never hit
+        # it). Best-effort only — a cleanup hiccup must not fail the task.
+        if "workloads" in command and "run" in command:
+            try:
+                sandbox.commands.run("sync; echo 3 > /proc/sys/vm/drop_caches", timeout=30)
+            except Exception:
+                pass
         stdout = result.stdout
         try:
             payload: Any = json.loads(stdout)

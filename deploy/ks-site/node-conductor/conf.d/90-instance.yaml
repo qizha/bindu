@@ -12,7 +12,7 @@ sandbox:
     overlay_diff_template: "mkfs://ext4?size=4GiB"
   resources:
     capacity:
-      cpu: 2
+      cpu: 4
       memory: 2GiB
 resource_listen:
   enabled: true

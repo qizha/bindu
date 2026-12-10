@@ -3,6 +3,7 @@ package report
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"sort"
 	"strconv"
 	"strings"
@@ -500,19 +501,50 @@ type ChartStatus struct {
 	Reason    string `json:"reason,omitempty"`
 }
 type Summary struct {
-	SchemaVersion string                 `json:"schema_version"`
-	Charts        map[string]ChartStatus `json:"charts"`
-	Core          []CorePoint            `json:"core,omitempty"`
-	Density       []DensityPoint         `json:"density,omitempty"`
-	DSLO          []DensitySLOPoint      `json:"d_slo,omitempty"`
-	NUMA          []NUMAPoint            `json:"numa,omitempty"`
-	Neighbor      []NeighborPoint        `json:"neighbor,omitempty"`
+	SchemaVersion             string                 `json:"schema_version"`
+	Charts                    map[string]ChartStatus `json:"charts"`
+	Core                      []CorePoint            `json:"core,omitempty"`
+	Density                   []DensityPoint         `json:"density,omitempty"`
+	DSLO                      []DensitySLOPoint      `json:"d_slo,omitempty"`
+	NUMA                      []NUMAPoint            `json:"numa,omitempty"`
+	Neighbor                  []NeighborPoint        `json:"neighbor,omitempty"`
+	WorkloadDurationOutOfBand bool                   `json:"workload_duration_out_of_band"`
+	WorkloadTELMedianMS       *float64               `json:"workload_tel_median_ms,omitempty"`
+}
+
+func workloadDurationValidity(results []domain.TaskResult) (bool, *float64) {
+	var values []float64
+	for _, result := range results {
+		if result.WorkloadID == "WL-MIX" && result.WorkloadVersion == "v2" && !result.WarmupRun && result.Valid && result.Success && result.QualityPass && result.TELMS > 0 {
+			values = append(values, result.TELMS)
+		}
+	}
+	if len(values) == 0 {
+		return false, nil
+	}
+	median, _ := analyze.Percentile(values, .5)
+	return median < 45000 || median > 90000, &median
+}
+
+func withWorkloadDurationWarning(title string, summary Summary) string {
+	if !summary.WorkloadDurationOutOfBand || summary.WorkloadTELMedianMS == nil {
+		return title
+	}
+	return fmt.Sprintf("%s [workload_duration_out_of_band: measured TEL median %.3f ms; valid band 45000-90000 ms]", title, *summary.WorkloadTELMedianMS)
 }
 
 func BuildSummary(results []domain.TaskResult) Summary {
+	formal := make([]domain.TaskResult, 0, len(results))
+	for _, result := range results {
+		if !result.WarmupRun {
+			formal = append(formal, result)
+		}
+	}
+	results = formal
 	s := Summary{SchemaVersion: "v1alpha1", Charts: map[string]ChartStatus{}, Core: CoreChartData(results), Density: DensityChartData(results), Neighbor: NeighborChartData(results)}
 	s.DSLO = densitySLO(s.Density)
 	s.NUMA, _ = NUMAChartData(results)
+	s.WorkloadDurationOutOfBand, s.WorkloadTELMedianMS = workloadDurationValidity(results)
 	set := func(name string, present bool, reason string) {
 		if present {
 			reason = ""

@@ -1,4 +1,5 @@
 import json
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -14,8 +15,12 @@ class CommandResult:
 
 
 class Commands:
+    def __init__(self) -> None:
+        self.timeouts: list[float | None] = []
+
     def run(self, command: str, timeout: float | None = None) -> CommandResult:
         assert "sandbox-bench-agent" in command
+        self.timeouts.append(timeout)
         return CommandResult()
 
 
@@ -137,3 +142,20 @@ def test_create_after_external_death_provisions_fresh_sandbox(service: BridgeSer
     third = service.handle(request("create", template_id="tpl-1"))["result"]
     assert third["sandbox_id"] == second["sandbox_id"]
     assert service.sdk.created == 2
+
+
+def test_exec_preserves_600_second_deadline(service: BridgeService) -> None:
+    created = service.handle(request("create", template_id="tpl-1"))["result"]
+    deadline = (datetime.now(UTC) + timedelta(seconds=600)).isoformat()
+    response = service.handle(
+        request(
+            "exec",
+            sandbox_id=created["sandbox_id"],
+            command=["sandbox-bench-agent", "workloads", "run", "--json"],
+            deadline=deadline,
+        )
+    )
+    assert "error" not in response, response
+    timeout = service.sdk.sandboxes[created["sandbox_id"]].commands.timeouts[-1]
+    assert timeout is not None
+    assert 590 < timeout <= 600

@@ -165,3 +165,18 @@ M2 普通测试与 fake E2E 均不访问真实 Kuasar、KVM、Docker、systemd �
 - 非默认 NUMA 同时要求静态能力和每 cell 运行时 `guest_memory_verified`。静态缺口在 Create 前标 `capability_unsupported`；Create 后证据不足标 `placement_verification_failed`，不执行任务并清理沙箱。报告继续使用已验证 local 作为 NUMA 定量图基线。
 - 邻居劣化按 workload、资源、存储、NUMA 和独立 run 块配对 idle。每块分别计算 idle P95 与邻居 P95 的劣化率，再对块结果取算术均值和固定种子 bootstrap 均值 CI；`baseline_p95_ms` 是各块 idle P95 的均值。旧数据没有 `independent_run` 字段时从 CellID 的 `-rNN` 后缀恢复块号。无配对块时不产生 baseline／degradation 数值，P50/P95 的原始样本口径不变。
 - 真实 M2 smoke 使用 D={1,2}、每沙箱两个任务；规格中至少四个密度点及资源拐点覆盖仍属于正式部署实验矩阵。真实路径需要 `SANDBOX_BENCH_E2E_PHYSICAL_CPUS` 或等价 YAML 配置，未在本开发任务中触发。
+
+
+# M4 需求追踪表
+
+| 需求 ID（规格章节） | 测试 ID / 测试名 | 实现模块 |
+|---|---|---|
+| WL-MIX v2 固定工作量、版本与输入摘要（§8.1） | `TestM4WLMixVersionSelectionAndDeclarations`, `TestM4MixPhaseDurationMetrics` | `internal/workload/workload.go`, `internal/config/types.go`, `internal/controller/guest_client.go` |
+| v2 单任务独立时长 45–90 秒（§8.1） | `TestM4WLMixV2IndependentDuration`（`SANDBOX_BENCH_V2_CALIBRATE=1` 且 `GOMAXPROCS=1` 时执行） | `internal/workload/v2_test.go` |
+| 32 MiB／4 KiB fdatasync 不按前缀放大写量（§8.1） | `TestM4PersistenceBlockWritesDoNotRewritePrefixes` | `internal/neighbor/persistence.go` |
+| 600 秒任务超时端到端传递（§8.1, §10） | `TestM4SPIGuestResolvesV2AndPropagates600SecondTimeout`, `TestM4AdapterExecuteTimeoutBecomesBridgeDeadline`, `test_exec_preserves_600_second_deadline` | `internal/controller/guest_client.go`, `internal/platform/kuasar/adapter.go`, `bridge/kuasar_e2b/` |
+| 实验级预热 run 落盘与统计排除（§16.1） | `TestM4WarmupRunIsHomogeneousTraceableAndExcluded`, `TestM4WarmupTasksExcludedFromEverySummaryStatistic` | `internal/controller/runner.go`, `internal/domain/types.go`, `internal/report/report.go` |
+| v2 TEL 中位数带外警示且不阻断出图（§8.1） | `TestM4WorkloadDurationBandValidityAndReportWarning` | `internal/report/report.go`, `generate.go` |
+| 正式样本量与执行默认值（§10, §16.2） | `TestM4WorkloadVersionAndV2ExecutionDefaults` | `internal/config/parse.go`, `types.go` |
+
+M4 默认执行为 5 个正式 independent runs、每 cell 12 个任务、2 个任务级预热、1 个实验级预热 run 和 600 秒任务超时。预热 run 使用一个同构 independent run，写入正式 run 下的 `warmup-run-NN/` 子目录；其 manifest 和任务均标 `warmup_run=true`，正式报告只读取顶层正式结果，汇总层也会再次排除带标记任务。`exp-neighbor-formal.yaml` 按墙钟预算显式配置每 cell 6 个任务。

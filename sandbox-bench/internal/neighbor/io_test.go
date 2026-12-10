@@ -169,3 +169,45 @@ func TestRunPersistencePacingHonorsTarget(t *testing.T) {
 		t.Fatal("sync latency missing")
 	}
 }
+
+type blockPersistenceFS struct {
+	blocks map[int][]byte
+	writes int
+}
+
+func (f *blockPersistenceFS) WriteFile(string, []byte, os.FileMode) error {
+	return errors.New("prefix rewrite used for block-capable persistence filesystem")
+}
+
+func (f *blockPersistenceFS) WriteBlock(_ string, data []byte, offset int) error {
+	f.blocks[offset] = append([]byte(nil), data...)
+	f.writes += len(data)
+	return nil
+}
+
+func (f *blockPersistenceFS) ReadFile(string) ([]byte, error) {
+	size := 0
+	for offset, block := range f.blocks {
+		if offset+len(block) > size {
+			size = offset + len(block)
+		}
+	}
+	data := make([]byte, size)
+	for offset, block := range f.blocks {
+		copy(data[offset:], block)
+	}
+	return data, nil
+}
+
+func (f *blockPersistenceFS) Sync(string, bool) error { return nil }
+
+func TestM4PersistenceBlockWritesDoNotRewritePrefixes(t *testing.T) {
+	filesystem := &blockPersistenceFS{blocks: map[int][]byte{}}
+	stats, err := runPersistenceWithFS(context.Background(), PersistenceConfig{Root: t.TempDir(), TotalBytes: 32768, BlockSize: 4096, SyncEveryBytes: 4096, SyncMode: "fdatasync", Seed: 11}, filesystem)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if filesystem.writes != 32768 || stats.BytesWritten != 32768 || stats.SyncCalls != 8 {
+		t.Fatalf("unexpected persistence work: filesystem_bytes=%d stats=%+v", filesystem.writes, stats)
+	}
+}

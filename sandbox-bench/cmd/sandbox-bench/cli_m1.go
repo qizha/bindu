@@ -237,7 +237,7 @@ func calibrateCommand(args []string, stdout, stderr io.Writer) int {
 func calibrationKey(cfg *config.Experiment, provider config.ProviderConfig) calibrate.CalibrationKey {
 	cpuData, _ := os.ReadFile("/proc/cpuinfo")
 	kernel, _ := os.ReadFile("/proc/sys/kernel/osrelease")
-	return calibrate.CalibrationKey{HostFingerprint: fmt.Sprintf("%s|%s|%d", runtime.GOARCH, domain.ArtifactDigest(stableCPUInfo(cpuData)), runtime.GOMAXPROCS(0)), Kernel: strings.TrimSpace(string(kernel)), PlatformRelease: provider.AggregateRelease, GuestAgentVersion: cfg.Guest.AgentVersion, GuestImage: "template-bindings", Filesystem: "declared-by-template", Storage: cfg.HostObservation.StorageRoot, ProfileVersion: "v1", WorkloadVersion: cfg.Workload.Version, Cgroup: "v2", FrequencyPolicy: "unverified"}
+	return calibrate.CalibrationKey{HostFingerprint: fmt.Sprintf("%s|%s|%d", runtime.GOARCH, domain.ArtifactDigest(stableCPUInfo(cpuData)), runtime.GOMAXPROCS(0)), Kernel: strings.TrimSpace(string(kernel)), PlatformRelease: provider.AggregateRelease, GuestAgentVersion: cfg.Guest.AgentVersion, GuestImage: "template-bindings", Filesystem: "declared-by-template", Storage: cfg.HostObservation.StorageRoot, ProfileVersion: "v1", WorkloadVersion: string(cfg.Workload.Version), Cgroup: "v2", FrequencyPolicy: "unverified"}
 }
 
 // stableCPUInfo strips volatile /proc/cpuinfo fields (e.g. the live "cpu MHz"
@@ -270,7 +270,7 @@ func (p *platformCalibrationProber) Probe(ctx context.Context, request calibrate
 	defer cancel()
 	contentHash := p.cfg.Workload.ContentHash
 	if contentHash == "" {
-		spec, builtinErr := workload.Builtin(p.cfg.Workload.ID)
+		spec, builtinErr := workload.BuiltinVersion(p.cfg.Workload.ID, p.cfg.Workload.Version)
 		if builtinErr != nil {
 			return observation, builtinErr
 		}

@@ -23,9 +23,20 @@ func (g *SPIGuest) call(ctx context.Context, handle platform.SandboxHandle, requ
 	request.ProtocolVersion = "v1"
 	timeout := g.Timeout
 	if timeout <= 0 {
-		timeout = 2 * time.Minute
+		timeout = 10 * time.Minute
 	}
-	result, err := g.Provider.Execute(ctx, handle, platform.ExecRequest{Command: guest.PlatformExecCommand(request), Timeout: timeout, IdempotencyKey: request.IdempotencyKey})
+	if deadline, ok := ctx.Deadline(); ok {
+		if remaining := time.Until(deadline); remaining < timeout {
+			timeout = remaining
+		}
+	}
+	if timeout <= 0 {
+		return guest.Response{}, context.DeadlineExceeded
+	}
+	callCtx, cancel := context.WithTimeout(ctx, timeout)
+	defer cancel()
+	request.TimeoutMS = timeout.Milliseconds()
+	result, err := g.Provider.Execute(callCtx, handle, platform.ExecRequest{Command: guest.PlatformExecCommand(request), Timeout: timeout, IdempotencyKey: request.IdempotencyKey})
 	if err != nil {
 		return guest.Response{}, err
 	}
@@ -47,11 +58,11 @@ func (g *SPIGuest) call(ctx context.Context, handle platform.SandboxHandle, requ
 }
 
 func (g *SPIGuest) RunWorkload(ctx context.Context, handle platform.SandboxHandle, cell Cell, taskID string) (domain.TaskResult, []domain.MetricSample, error) {
-	spec, err := workload.Builtin(cell.Workload.ID)
+	spec, err := workload.BuiltinVersion(cell.Workload.ID, cell.Workload.Version)
 	if err != nil {
 		return domain.TaskResult{}, nil, err
 	}
-	spec.Version, spec.CacheState = cell.Workload.Version, cell.Workload.CacheState
+	spec.CacheState = cell.Workload.CacheState
 	response, err := g.call(ctx, handle, guest.Request{Operation: guest.OperationRunWorkload, IdempotencyKey: taskID, Workload: spec})
 	return response.TaskResult, response.Metrics, err
 }

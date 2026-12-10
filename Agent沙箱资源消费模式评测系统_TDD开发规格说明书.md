@@ -4,7 +4,7 @@
 
 | 文档项 | 内容 |
 |---|---|
-| 文档版本 | V1.0 |
+| 文档版本 | V1.1（2026-12-08：新增 §8.1 WL-MIX v2 分钟级正式负载；正式样本量改为 5 runs × 12 tasks；密度 SLO 改为 90 s；新增实验级预热 run 要求。动机：v1 毫秒级任务与系统抖动同数量级，噪声污染正式结论） |
 | 文档状态 | 可直接进入开发 |
 | 目标读者 | 负责实现系统的开发 Agent／开发工程师 |
 | 默认沙箱平台 | kuasar-sandbox，通过其 E2B 兼容入口对接 |
@@ -554,6 +554,26 @@ Kuasar 多实例 NUMA 对照还必须满足：
 
 首版合成负载只用于因果分析；M3 才能增加真实轨迹的代表性验证。
 
+## 8.1 WL-MIX v2（分钟级正式负载）
+
+**动机**：v1 单任务约 7.6 ms，与宿主机调度抖动（毫秒级）同数量级，系统噪声对 P50/P95 的污染不可接受。正式实验负载必须满足：单任务在参考模板（1 vCPU / 1024 MiB）上独立运行时长落入 **45–90 s** 目标带，使毫秒级抖动占任务时延比例低于 0.1%，且单任务资源消耗足以真实触碰各资源路径。
+
+WL-MIX v2 保持 v1 的五阶段固定顺序与**固定工作量**语义（不得以"按时间盒跑"替代——工作量固定，时延随干扰变化，这正是被测量），各阶段工作量按目标带标定：
+
+| 阶段 | v2 工作量（标称） | v1 对照 | 资源路径 |
+|---|---|---|---|
+| cpu_serial | JSON 序列化＋FNV 校验链，迭代数按 1 vCPU 约 15 s 标定 | 20,000 次（≈2 ms） | 单核 CPU |
+| memory | 工作集 256 MiB，顺序＋随机多轮访问，约 12 s | 1 MiB（≈1 ms） | LLC／内存带宽 |
+| metadata_io | 512 文件 × 3 层目录，create/stat/read/rename/delete 循环，约 10 s | 8 文件 × 1 层 | 元数据 |
+| data_io | 128 MiB 文件，顺序写＋读＋4 KiB–1 MiB 随机读，约 13 s | 64 KiB | 数据带宽 |
+| persistence | 32 MiB 写入，每 4 KiB 一次 fdatasync 并校验，约 10 s | 16 KiB | 持久化尾时延 |
+
+各阶段迭代数／字节数的最终标定值在实现校准时确定并随 `workload_version: v2` 与 `input_hash` 固定；改动任一数值必须 bump 版本。沙箱内实测独立时长必须记录在报告中，落入目标带之外时该批次标 `workload_duration_out_of_band`，不得作为正式结论。
+
+资源上限随之上调：`MaxDuration` 300 s、`MaxBytes` 512 MiB、`MaxFiles` 1024。任务级超时必须大于 `MaxDuration` 并留有平台余量（正式配置 600 s）。
+
+WL-MIX v1 参数保留，仅供单元测试与 smoke 使用；smoke 结果不得作为正式性能结论。
+
 # 9　Neighbor Generator 详细规格
 
 ## 9.1 多维压力模型
@@ -775,18 +795,19 @@ matrix:
 
 workload:
   id: WL-MIX
-  version: v1
+  version: v2
   cache_state: hot
-  slo_ms: 5000
+  slo_ms: 90000
   success_rate_min: 0.99
 
 execution:
   independent_runs: 5
-  tasks_per_cell: 200
-  warmup_tasks: 10
+  tasks_per_cell: 12
+  warmup_tasks: 2
+  warmup_runs: 1
   arrival: open_loop
   randomize_cell_order: true
-  timeout_seconds: 120
+  timeout_seconds: 600
 
 statistics:
   confidence_level: 0.95
@@ -1214,7 +1235,7 @@ Host 侧：
 
 ## 16.1 实验顺序与环境控制
 
-- 预热与正式测量分开；
+- 预热与正式测量分开；每个正式实验在全部 cell 之前先执行一个**完整预热 run**（结构与正式 run 相同，结果整体丢弃、不进任何统计），使宿主频率、缓存与平台路径进入热态，消除冷启动漂移；预热 run 必须在 RunManifest 中标记 `warmup_run: true`；**豁免**：若前一正式实验刚结束（间隔 <30 min）且主机持续处于热态，后续实验可设 `warmup_runs: 0` 跳过预热 run，豁免理由必须记入 RunManifest；
 - 各 cell 默认随机交错执行，降低温度和时间漂移；
 - 每轮记录频率、SMT、NUMA 自动均衡、THP、IRQ affinity 和挂载配置；
 - Host 预留核不得分配给被测沙箱；
@@ -1227,9 +1248,10 @@ Host 侧：
 
 - 单元和集成测试使用小型固定样本，不用于性能结论；
 - E2E smoke 只验证功能；
-- 正式实验默认 `independent_runs=5`、`tasks_per_cell=200`，均可配置；
+- 正式实验默认 `independent_runs=5`、`tasks_per_cell=12`（WL-MIX v2 分钟级负载），均可配置；
+- 样本量与任务时长联合设计：v2 单任务 45–90 s，毫秒级系统抖动对单任务时延的影响低于 0.1%，每维度点样本量 = `tasks_per_cell × independent_runs`（默认 60）；分位数必须同时输出样本量与 bootstrap 置信区间，置信区间过宽时如实呈现，不得用缩短任务时长换取样本数；
+- 密度实验 SLO 与负载标称时长联动：正式默认 `slo_ms = 90000`（标称 60 s 的 1.5 倍），`success_rate_min = 0.99`；
 - P99 默认关闭，除非样本量满足实验配置并被统计校验接受；
-- 所有分位数同时输出样本量和 bootstrap 置信区间；
 - 以上默认值是工程起点，不作为行业标准阈值。
 
 ## 16.3 运行有效性

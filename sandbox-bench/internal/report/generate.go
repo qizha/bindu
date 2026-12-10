@@ -28,28 +28,28 @@ func Generate(results []domain.TaskResult, directory string, options GenerateOpt
 	}
 	summary := BuildSummary(results)
 	if len(summary.Core) > 0 {
-		if err := saveCoreChart(summary.Core, filepath.Join(directory, "core_count_latency.png")); err != nil {
+		if err := saveCoreChart(summary.Core, filepath.Join(directory, "core_count_latency.png"), summary); err != nil {
 			return summary, err
 		}
 	} else {
 		summary.Charts["core_count_latency"] = ChartStatus{Generated: false, Reason: "no valid D=1 idle core data"}
 	}
 	if len(summary.Density) > 0 && summary.Charts["density_p95_goodput"].Generated {
-		if err := saveDensityChart(summary.Density, summary.DSLO, filepath.Join(directory, "density_p95_goodput.png")); err != nil {
+		if err := saveDensityChart(summary.Density, summary.DSLO, filepath.Join(directory, "density_p95_goodput.png"), summary); err != nil {
 			return summary, err
 		}
 	} else {
 		summary.Charts["density_p95_goodput"] = ChartStatus{Generated: false, Reason: "no valid measured_worker density data"}
 	}
 	if len(summary.NUMA) > 0 {
-		if err := saveNUMAChart(summary.NUMA, filepath.Join(directory, "numa_layout_degradation.png")); err != nil {
+		if err := saveNUMAChart(summary.NUMA, filepath.Join(directory, "numa_layout_degradation.png"), summary); err != nil {
 			return summary, err
 		}
 	} else {
 		summary.Charts["numa_layout_degradation"] = ChartStatus{Generated: false, Reason: "no comparable verified NUMA data"}
 	}
 	if len(summary.Neighbor) > 0 {
-		if err := saveNeighborChart(summary.Neighbor, filepath.Join(directory, "neighbor_type_victim_latency.png")); err != nil {
+		if err := saveNeighborChart(summary.Neighbor, filepath.Join(directory, "neighbor_type_victim_latency.png"), summary); err != nil {
 			return summary, err
 		}
 	} else {
@@ -65,7 +65,14 @@ func Generate(results []domain.TaskResult, directory string, options GenerateOpt
 	if err := os.WriteFile(filepath.Join(directory, "summary.json"), data, 0o644); err != nil {
 		return summary, err
 	}
-	markdown := "# Sandbox bench offline report\n\nGenerated from validated task_results.jsonl. Missing charts and unavailable metrics are listed in summary.json.\n"
+	markdown := "# Sandbox bench offline report\n\nGenerated from validated task_results.jsonl. Missing charts and unavailable metrics are listed in summary.json.\n\n"
+	markdown += fmt.Sprintf("workload_duration_out_of_band: %t\n", summary.WorkloadDurationOutOfBand)
+	if summary.WorkloadTELMedianMS != nil {
+		markdown += fmt.Sprintf("workload_tel_median_ms: %.3f\n", *summary.WorkloadTELMedianMS)
+	}
+	if summary.WorkloadDurationOutOfBand && summary.WorkloadTELMedianMS != nil {
+		markdown += fmt.Sprintf("\n**WARNING:** WL-MIX v2 measured TEL median %.3f ms is outside the valid 45000-90000 ms band. Charts are diagnostic and must not be used for formal conclusions.\n", *summary.WorkloadTELMedianMS)
+	}
 	if err := os.WriteFile(filepath.Join(directory, "report.md"), []byte(markdown), 0o644); err != nil {
 		return summary, err
 	}
@@ -77,9 +84,9 @@ type errorXYs struct {
 	plotter.YErrors
 }
 
-func saveCoreChart(points []CorePoint, path string) error {
+func saveCoreChart(points []CorePoint, path string, summary Summary) error {
 	chart := plot.New()
-	chart.Title.Text = "EXP-CORE: vCPU count and task latency"
+	chart.Title.Text = withWorkloadDurationWarning("EXP-CORE: vCPU count and task latency", summary)
 	chart.X.Label.Text = "vCPU count"
 	chart.Y.Label.Text = "latency (ms)"
 	series := map[string]plotter.XYs{}
@@ -127,13 +134,13 @@ func saveCoreChart(points []CorePoint, path string) error {
 	return chart.Save(10*vg.Inch, 6*vg.Inch, path)
 }
 
-func saveNUMAChart(points []NUMAPoint, path string) error {
+func saveNUMAChart(points []NUMAPoint, path string, summary Summary) error {
 	latency := plot.New()
-	latency.Title.Text = "EXP-NUMA: absolute P95 latency"
+	latency.Title.Text = withWorkloadDurationWarning("EXP-NUMA: absolute P95 latency", summary)
 	latency.X.Label.Text = "verified NUMA layout"
 	latency.Y.Label.Text = "P95 latency (ms)"
 	degradation := plot.New()
-	degradation.Title.Text = "P95 degradation relative to verified local"
+	degradation.Title.Text = withWorkloadDurationWarning("P95 degradation relative to verified local", summary)
 	degradation.X.Label.Text = "verified NUMA layout"
 	degradation.Y.Label.Text = "degradation ratio"
 	modes := make([]string, 0, len(points))
@@ -174,13 +181,13 @@ func saveNUMAChart(points []NUMAPoint, path string) error {
 	return err
 }
 
-func saveDensityChart(points []DensityPoint, effective []DensitySLOPoint, path string) error {
+func saveDensityChart(points []DensityPoint, effective []DensitySLOPoint, path string, summary Summary) error {
 	latency := plot.New()
-	latency.Title.Text = "EXP-DENSITY: active density and P95 latency"
+	latency.Title.Text = withWorkloadDurationWarning("EXP-DENSITY: active density and P95 latency", summary)
 	latency.X.Label.Text = "active sandboxes (D)"
 	latency.Y.Label.Text = "P95 latency (ms)"
 	throughput := plot.New()
-	throughput.Title.Text = "SLO Goodput"
+	throughput.Title.Text = withWorkloadDurationWarning("SLO Goodput", summary)
 	throughput.X.Label.Text = "active sandboxes (D)"
 	throughput.Y.Label.Text = "SLO tasks / second"
 	latencySeries := map[string]plotter.XYs{}
@@ -264,9 +271,9 @@ func saveDensityChart(points []DensityPoint, effective []DensitySLOPoint, path s
 	return err
 }
 
-func saveNeighborChart(points []NeighborPoint, path string) error {
+func saveNeighborChart(points []NeighborPoint, path string, summary Summary) error {
 	chart := plot.New()
-	chart.Title.Text = "EXP-NEIGHBOR: victim latency by neighbor profile"
+	chart.Title.Text = withWorkloadDurationWarning("EXP-NEIGHBOR: victim latency by neighbor profile", summary)
 	chart.X.Label.Text = "neighbor profile"
 	chart.Y.Label.Text = "victim latency (ms)"
 	profiles := []string{}
@@ -318,7 +325,7 @@ func saveNeighborChart(points []NeighborPoint, path string) error {
 		chart.Add(bars)
 	}
 	degradation := plot.New()
-	degradation.Title.Text = "Victim P95 degradation relative to idle"
+	degradation.Title.Text = withWorkloadDurationWarning("Victim P95 degradation relative to idle", summary)
 	degradation.X.Label.Text = "neighbor profile"
 	degradation.Y.Label.Text = "degradation ratio"
 	degradation.NominalX(profiles...)

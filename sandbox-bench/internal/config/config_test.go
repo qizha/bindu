@@ -53,7 +53,7 @@ func parseValid(t *testing.T) *Experiment {
 // UT-CFG-001
 func TestUTCFG001ParseMinimalAndDefaults(t *testing.T) {
 	cfg := parseValid(t)
-	if cfg.SchemaVersion != "v1alpha1" || cfg.Execution.IndependentRuns != 5 || cfg.Execution.TasksPerCell != 200 || cfg.Statistics.BootstrapSamples != 2000 {
+	if cfg.SchemaVersion != "v1alpha1" || cfg.Execution.IndependentRuns != 5 || cfg.Execution.TasksPerCell != 12 || cfg.Execution.WarmupTasks != 2 || cfg.Execution.WarmupRuns != 1 || cfg.Execution.TimeoutSeconds != 600 || cfg.Statistics.BootstrapSamples != 2000 {
 		t.Fatalf("defaults not applied: %+v", cfg)
 	}
 	if cfg.Storage.Mode != "platform_default" || cfg.Cleanup.Always != true {

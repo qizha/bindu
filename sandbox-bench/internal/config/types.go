@@ -1,5 +1,7 @@
 package config
 
+import "sandbox-bench/internal/workload"
+
 type Experiment struct {
 	SchemaVersion    string                `yaml:"schema_version" json:"schema_version"`
 	ExperimentID     string                `yaml:"experiment_id" json:"experiment_id"`
@@ -123,18 +125,19 @@ type MatrixConfig struct {
 }
 
 type WorkloadConfig struct {
-	ID             string  `yaml:"id" json:"id"`
-	Version        string  `yaml:"version" json:"version"`
-	CacheState     string  `yaml:"cache_state" json:"cache_state"`
-	ContentHash    string  `yaml:"content_hash,omitempty" json:"content_hash,omitempty"`
-	SLOMS          float64 `yaml:"slo_ms" json:"slo_ms"`
-	SuccessRateMin float64 `yaml:"success_rate_min" json:"success_rate_min"`
+	ID             string           `yaml:"id" json:"id"`
+	Version        workload.Version `yaml:"version" json:"version"`
+	CacheState     string           `yaml:"cache_state" json:"cache_state"`
+	ContentHash    string           `yaml:"content_hash,omitempty" json:"content_hash,omitempty"`
+	SLOMS          float64          `yaml:"slo_ms" json:"slo_ms"`
+	SuccessRateMin float64          `yaml:"success_rate_min" json:"success_rate_min"`
 }
 
 type ExecutionConfig struct {
 	IndependentRuns    int    `yaml:"independent_runs" json:"independent_runs"`
 	TasksPerCell       int    `yaml:"tasks_per_cell" json:"tasks_per_cell"`
 	WarmupTasks        int    `yaml:"warmup_tasks" json:"warmup_tasks"`
+	WarmupRuns         int    `yaml:"warmup_runs" json:"warmup_runs"`
 	Arrival            string `yaml:"arrival" json:"arrival"`
 	ArrivalIntervalMS  int    `yaml:"arrival_interval_ms,omitempty" json:"arrival_interval_ms,omitempty"`
 	RandomizeCellOrder bool   `yaml:"randomize_cell_order" json:"randomize_cell_order"`

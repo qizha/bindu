@@ -110,6 +110,7 @@ type Runner struct {
 	capabilities   platform.PlatformCapabilities
 	PhysicalCores  int
 	physicalCores  int
+	warmup         bool
 }
 
 func NewRunner(provider platform.SandboxPlatform, guest Guest) *Runner {
@@ -122,9 +123,47 @@ type RunResult struct {
 	Manifest      domain.RunManifest
 	CleanupErrors []error
 	RunDir        string
+	WarmupRuns    []RunResult
 }
 
 func (r *Runner) Run(ctx context.Context, cfg *config.Experiment, experimentTypes []string, runDir string) (RunResult, error) {
+	if cfg.Execution.WarmupRuns <= 0 {
+		return r.run(ctx, cfg, experimentTypes, runDir, false)
+	}
+	baseRunID := r.RunID
+	if baseRunID == "" {
+		baseRunID = fmt.Sprintf("%s-%d", cfg.ExperimentID, cfg.Seed)
+	}
+	if runDir == "" {
+		runDir = filepath.Join("runs", baseRunID)
+	}
+	if err := os.MkdirAll(runDir, 0o755); err != nil {
+		return RunResult{}, err
+	}
+	warmups := make([]RunResult, 0, cfg.Execution.WarmupRuns)
+	var warmupErrors []error
+	for index := 0; index < cfg.Execution.WarmupRuns; index++ {
+		warmupConfig := *cfg
+		warmupConfig.Execution = cfg.Execution
+		warmupConfig.Execution.IndependentRuns = 1
+		warmupConfig.Execution.WarmupRuns = 0
+		r.RunID = fmt.Sprintf("%s-warmup-%02d", baseRunID, index+1)
+		warmupDir := filepath.Join(runDir, fmt.Sprintf("warmup-run-%02d", index+1))
+		warmup, err := r.run(ctx, &warmupConfig, experimentTypes, warmupDir, true)
+		warmups = append(warmups, warmup)
+		if err != nil {
+			warmupErrors = append(warmupErrors, err)
+		}
+	}
+	r.RunID = baseRunID
+	result, formalErr := r.run(ctx, cfg, experimentTypes, runDir, false)
+	result.WarmupRuns = warmups
+	warmupErrors = append(warmupErrors, formalErr)
+	return result, errors.Join(warmupErrors...)
+}
+
+func (r *Runner) run(ctx context.Context, cfg *config.Experiment, experimentTypes []string, runDir string, warmup bool) (RunResult, error) {
+	r.warmup = warmup
 	cells, err := ExpandCells(cfg, experimentTypes)
 	if err != nil {
 		return RunResult{}, err
@@ -158,7 +197,7 @@ func (r *Runner) Run(ctx context.Context, cfg *config.Experiment, experimentType
 	if err := os.MkdirAll(runDir, 0o755); err != nil {
 		return RunResult{}, err
 	}
-	result := RunResult{RunDir: runDir, Manifest: domain.RunManifest{SchemaVersion: "v1alpha1", ToolVersion: "m2", RunID: r.RunID, ExperimentType: experimentTypes[0], Seed: cfg.Seed, Provider: r.provider.Name(), StartTime: time.Now().UTC(), ComponentVersions: map[string]string{}}}
+	result := RunResult{RunDir: runDir, Manifest: domain.RunManifest{SchemaVersion: "v1alpha1", ToolVersion: "m2", WorkloadVersion: string(cfg.Workload.Version), RunID: r.RunID, ExperimentType: experimentTypes[0], Seed: cfg.Seed, Provider: r.provider.Name(), StartTime: time.Now().UTC(), ComponentVersions: map[string]string{}, WarmupRun: warmup}}
 	version, err := r.provider.Version(ctx)
 	if err != nil {
 		return result, err
@@ -304,7 +343,7 @@ func (r *Runner) runWorker(ctx context.Context, cfg *config.Experiment, cell Cel
 		requestID += fmt.Sprintf("/worker-%02d", worker)
 	}
 	spec := platform.SandboxSpec{Resources: platform.ResourceSpec{VCPUCount: cell.VCPUCount, MemoryMiB: cfg.Guest.MemoryMiB}, Role: role, Labels: map[string]string{"run_id": r.RunID, "cell_id": cell.ID, "worker_index": fmt.Sprintf("%02d", worker)}, Timeout: timeout, Placement: platform.PlacementRequest{Mode: cell.NUMAMode}, IdempotencyKey: requestID, RequestID: requestID, GuestAgentVersion: cfg.Guest.AgentVersion}
-	if workloadSpec, err := workload.Builtin(cell.Workload.ID); err == nil {
+	if workloadSpec, err := workload.BuiltinVersion(cell.Workload.ID, cell.Workload.Version); err == nil {
 		spec.ContentHash = workloadSpec.InputHash
 	}
 	if cell.Workload.ContentHash != "" {
@@ -407,6 +446,7 @@ func (r *Runner) runWorker(ctx context.Context, cfg *config.Experiment, cell Cel
 				}
 			}
 			task.RunID, task.IndependentRun, task.CellID, task.TaskID = r.RunID, cell.IndependentRun, cell.ID, taskID
+			task.WarmupRun = r.warmup
 			task.SandboxID, task.PlatformSandboxID = handle.SandboxID, handle.SandboxID
 			task.Role, task.Provider = role, r.provider.Name()
 			task.ExperimentType, task.ActiveDensity, task.VCPUCount = cell.ExperimentType, cell.ActiveDensity, cell.VCPUCount
@@ -414,7 +454,7 @@ func (r *Runner) runWorker(ctx context.Context, cfg *config.Experiment, cell Cel
 			task.NUMAModeRequested = cell.NUMAMode
 			task.NUMAModeActual = "unverified"
 			task.TTIMS = ttiMS
-			task.WorkloadID, task.WorkloadVersion = cell.Workload.ID, cell.Workload.Version
+			task.WorkloadID, task.WorkloadVersion = cell.Workload.ID, string(cell.Workload.Version)
 			task.SLOMS, task.SuccessRateMin = cell.Workload.SLOMS, cell.Workload.SuccessRateMin
 			physicalCores := r.physicalCores
 			if cell.ExperimentType == "density" && physicalCores > 0 {
@@ -514,5 +554,5 @@ func (r *Runner) failedCell(cell Cell, worker int, sandboxID string, cause error
 		ocr = float64(cell.ActiveDensity*cell.VCPUCount) / float64(r.physicalCores)
 		ocrAvailable = true
 	}
-	return []domain.TaskResult{{RunID: r.RunID, IndependentRun: cell.IndependentRun, CellID: cell.ID, TaskID: workerTaskID(cell, worker, "infrastructure"), SandboxID: sandboxID, PlatformSandboxID: sandboxID, Role: role, Provider: r.provider.Name(), ExperimentType: cell.ExperimentType, ActiveDensity: cell.ActiveDensity, VCPUCount: cell.VCPUCount, NeighborProfile: cell.NeighborProfile, PressureLevel: cell.PressureLevel, NUMAModeRequested: cell.NUMAMode, NUMAModeActual: actualMode, NUMAVerification: verification, WorkloadID: cell.Workload.ID, WorkloadVersion: cell.Workload.Version, SLOMS: cell.Workload.SLOMS, SuccessRateMin: cell.Workload.SuccessRateMin, OCR: ocr, OCRAvailable: ocrAvailable, Success: false, QualityPass: false, Valid: false, ErrorClass: class, ErrorMessage: cause.Error(), Timeout: errors.Is(cause, context.DeadlineExceeded), SubmitTime: now, AvailableTime: now}}
+	return []domain.TaskResult{{RunID: r.RunID, IndependentRun: cell.IndependentRun, CellID: cell.ID, TaskID: workerTaskID(cell, worker, "infrastructure"), SandboxID: sandboxID, PlatformSandboxID: sandboxID, Role: role, Provider: r.provider.Name(), ExperimentType: cell.ExperimentType, ActiveDensity: cell.ActiveDensity, VCPUCount: cell.VCPUCount, NeighborProfile: cell.NeighborProfile, PressureLevel: cell.PressureLevel, NUMAModeRequested: cell.NUMAMode, NUMAModeActual: actualMode, NUMAVerification: verification, WorkloadID: cell.Workload.ID, WorkloadVersion: string(cell.Workload.Version), SLOMS: cell.Workload.SLOMS, SuccessRateMin: cell.Workload.SuccessRateMin, OCR: ocr, OCRAvailable: ocrAvailable, Success: false, QualityPass: false, Valid: false, WarmupRun: r.warmup, ErrorClass: class, ErrorMessage: cause.Error(), Timeout: errors.Is(cause, context.DeadlineExceeded), SubmitTime: now, AvailableTime: now}}
 }

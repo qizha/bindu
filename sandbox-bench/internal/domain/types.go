@@ -58,6 +58,7 @@ type TaskResult struct {
 	OCRAvailable      bool      `json:"ocr_available"`
 	Valid             bool      `json:"valid"`
 	Degraded          bool      `json:"degraded"`
+	WarmupRun         bool      `json:"warmup_run,omitempty"`
 }
 
 type Quality string
@@ -125,6 +126,7 @@ type RunManifest struct {
 	MeasurementStart    time.Time              `json:"measurement_start"`
 	MeasurementEnd      time.Time              `json:"measurement_end"`
 	ClockSync           map[string]any         `json:"clock_sync"`
+	WarmupRun           bool                   `json:"warmup_run"`
 }
 
 type SandboxManifestEntry struct {

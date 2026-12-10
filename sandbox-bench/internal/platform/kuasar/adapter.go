@@ -274,12 +274,20 @@ func (a *Adapter) Probe(ctx context.Context, h platform.SandboxHandle) (platform
 	return platform.ProbeResult{Ready: true, TTICompleted: true, GuestDurationMS: payload.DurationMS, Message: payload.Message}, nil
 }
 func (a *Adapter) Execute(ctx context.Context, h platform.SandboxHandle, exec platform.ExecRequest) (platform.ExecResult, error) {
+	if exec.Timeout > 0 {
+		var cancel context.CancelFunc
+		ctx, cancel = context.WithTimeout(ctx, exec.Timeout)
+		defer cancel()
+	}
 	req, _, err := a.request(h)
 	if err != nil {
 		return platform.ExecResult{}, err
 	}
 	req.Command = exec.Command
 	req.IdempotencyKey = exec.IdempotencyKey
+	if deadline, ok := ctx.Deadline(); ok {
+		req.Deadline = deadline
+	}
 	resp, err := a.bridge.Exec(ctx, req)
 	if err != nil {
 		return platform.ExecResult{}, wrapBridge("execute", err)

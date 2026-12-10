@@ -19,6 +19,24 @@ type FileSystem interface {
 
 type OSFileSystem struct{}
 
+type blockFileSystem interface {
+	WriteBlock(path string, data []byte, offset int) error
+}
+
+func (OSFileSystem) WriteBlock(path string, data []byte, offset int) error {
+	flags := os.O_CREATE | os.O_WRONLY
+	if offset == 0 {
+		flags |= os.O_TRUNC
+	}
+	file, err := os.OpenFile(path, flags, 0o644)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	_, err = file.WriteAt(data, int64(offset))
+	return err
+}
+
 func (OSFileSystem) WriteFile(path string, data []byte, mode os.FileMode) error {
 	return os.WriteFile(path, data, mode)
 }
@@ -93,7 +111,12 @@ func runPersistenceWithFS(ctx context.Context, cfg PersistenceConfig, filesystem
 			return stats, err
 		}
 		end := offset + cfg.BlockSize
-		if err := filesystem.WriteFile(path, content[:end], 0o644); err != nil {
+		if blockFS, ok := filesystem.(blockFileSystem); ok {
+			err = blockFS.WriteBlock(path, content[offset:end], offset)
+		} else {
+			err = filesystem.WriteFile(path, content[:end], 0o644)
+		}
+		if err != nil {
 			return stats, err
 		}
 		stats.BytesWritten += uint64(cfg.BlockSize)
