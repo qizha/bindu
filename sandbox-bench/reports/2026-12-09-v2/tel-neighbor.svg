@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="300" font-family="sans-serif" font-size="10">
+<rect width="460" height="300" fill="white"/>
+<text x="230.0" y="16" text-anchor="middle" font-size="13" font-weight="bold">EXP-NEIGHBOR TEL 分布 (n=380, ok=380, median 85.0s, p95 91.3s)</text>
+<line x1="50" y1="30.0" x2="450" y2="30.0" stroke="#ddd"/>
+<text x="46" y="33.0" text-anchor="end">71</text>
+<line x1="50" y1="76.0" x2="450" y2="76.0" stroke="#ddd"/>
+<text x="46" y="79.0" text-anchor="end">57</text>
+<line x1="50" y1="122.0" x2="450" y2="122.0" stroke="#ddd"/>
+<text x="46" y="125.0" text-anchor="end">43</text>
+<line x1="50" y1="168.0" x2="450" y2="168.0" stroke="#ddd"/>
+<text x="46" y="171.0" text-anchor="end">28</text>
+<line x1="50" y1="214.0" x2="450" y2="214.0" stroke="#ddd"/>
+<text x="46" y="217.0" text-anchor="end">14</text>
+<line x1="50" y1="260.0" x2="450" y2="260.0" stroke="#ddd"/>
+<text x="46" y="263.0" text-anchor="end">0</text>
+<line x1="50" y1="260" x2="450" y2="260" stroke="#333"/>
+<text x="50.0" y="274" text-anchor="middle">61</text>
+<text x="116.7" y="274" text-anchor="middle">67</text>
+<text x="183.3" y="274" text-anchor="middle">73</text>
+<text x="250.0" y="274" text-anchor="middle">79</text>
+<text x="316.7" y="274" text-anchor="middle">86</text>
+<text x="383.3" y="274" text-anchor="middle">92</text>
+<text x="450.0" y="274" text-anchor="middle">98</text>
+<text x="250.0" y="294" text-anchor="middle">TEL (s)</text>
+<rect x="50.0" y="256.8" width="13.3" height="3.2" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="64.3" y="250.3" width="13.3" height="9.7" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="78.6" y="256.8" width="13.3" height="3.2" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="92.9" y="253.5" width="13.3" height="6.5" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="207.1" y="256.8" width="13.3" height="3.2" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="235.7" y="250.3" width="13.3" height="9.7" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="250.0" y="240.6" width="13.3" height="19.4" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="264.3" y="175.8" width="13.3" height="84.2" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="278.6" y="46.2" width="13.3" height="213.8" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="292.9" y="30.0" width="13.3" height="230.0" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="307.1" y="33.2" width="13.3" height="226.8" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="321.4" y="123.9" width="13.3" height="136.1" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="335.7" y="159.6" width="13.3" height="100.4" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="350.0" y="179.0" width="13.3" height="81.0" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="364.3" y="211.4" width="13.3" height="48.6" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="378.6" y="237.3" width="13.3" height="22.7" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="392.9" y="247.0" width="13.3" height="13.0" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="407.1" y="253.5" width="13.3" height="6.5" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="421.4" y="250.3" width="13.3" height="9.7" fill="#E6A15B" fill-opacity="0.75"/>
+<rect x="435.7" y="256.8" width="13.3" height="3.2" fill="#E6A15B" fill-opacity="0.75"/>
+<text x="452" y="40" text-anchor="end" fill="#E6A15B">■ neighbor</text>
+</svg>
