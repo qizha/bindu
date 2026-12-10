@@ -349,6 +349,7 @@ func (r *Runner) runWorker(ctx context.Context, cfg *config.Experiment, cell Cel
 	if cell.Workload.ContentHash != "" {
 		spec.ContentHash = cell.Workload.ContentHash
 	}
+	createStarted := time.Now()
 	handle, err := r.provider.Create(cellCtx, spec)
 	if err != nil {
 		return r.failedCell(cell, worker, "", err), nil, entry, nil
@@ -363,9 +364,8 @@ func (r *Runner) runWorker(ctx context.Context, cfg *config.Experiment, cell Cel
 			}
 		}
 	}()
-	created := time.Now()
 	probe, err := r.provider.Probe(cellCtx, handle)
-	ttiMS := float64(time.Since(created).Microseconds()) / 1000
+	ttiMS := float64(time.Since(createStarted).Microseconds()) / 1000
 	if err != nil || !probe.TTICompleted {
 		if err == nil {
 			err = errors.New("probe did not complete TTI")
