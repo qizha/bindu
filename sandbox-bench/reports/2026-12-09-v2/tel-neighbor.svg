@@ -1,46 +1,89 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="460" height="300" font-family="sans-serif" font-size="10">
-<rect width="460" height="300" fill="white"/>
-<text x="230.0" y="16" text-anchor="middle" font-size="13" font-weight="bold">EXP-NEIGHBOR TEL 分布 (n=380, ok=380, median 85.0s, p95 91.3s)</text>
-<line x1="50" y1="30.0" x2="450" y2="30.0" stroke="#ddd"/>
-<text x="46" y="33.0" text-anchor="end">71</text>
-<line x1="50" y1="76.0" x2="450" y2="76.0" stroke="#ddd"/>
-<text x="46" y="79.0" text-anchor="end">57</text>
-<line x1="50" y1="122.0" x2="450" y2="122.0" stroke="#ddd"/>
-<text x="46" y="125.0" text-anchor="end">43</text>
-<line x1="50" y1="168.0" x2="450" y2="168.0" stroke="#ddd"/>
-<text x="46" y="171.0" text-anchor="end">28</text>
-<line x1="50" y1="214.0" x2="450" y2="214.0" stroke="#ddd"/>
-<text x="46" y="217.0" text-anchor="end">14</text>
-<line x1="50" y1="260.0" x2="450" y2="260.0" stroke="#ddd"/>
-<text x="46" y="263.0" text-anchor="end">0</text>
-<line x1="50" y1="260" x2="450" y2="260" stroke="#333"/>
-<text x="50.0" y="274" text-anchor="middle">61</text>
-<text x="116.7" y="274" text-anchor="middle">67</text>
-<text x="183.3" y="274" text-anchor="middle">73</text>
-<text x="250.0" y="274" text-anchor="middle">79</text>
-<text x="316.7" y="274" text-anchor="middle">86</text>
-<text x="383.3" y="274" text-anchor="middle">92</text>
-<text x="450.0" y="274" text-anchor="middle">98</text>
-<text x="250.0" y="294" text-anchor="middle">TEL (s)</text>
-<rect x="50.0" y="256.8" width="13.3" height="3.2" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="64.3" y="250.3" width="13.3" height="9.7" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="78.6" y="256.8" width="13.3" height="3.2" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="92.9" y="253.5" width="13.3" height="6.5" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="207.1" y="256.8" width="13.3" height="3.2" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="235.7" y="250.3" width="13.3" height="9.7" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="250.0" y="240.6" width="13.3" height="19.4" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="264.3" y="175.8" width="13.3" height="84.2" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="278.6" y="46.2" width="13.3" height="213.8" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="292.9" y="30.0" width="13.3" height="230.0" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="307.1" y="33.2" width="13.3" height="226.8" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="321.4" y="123.9" width="13.3" height="136.1" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="335.7" y="159.6" width="13.3" height="100.4" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="350.0" y="179.0" width="13.3" height="81.0" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="364.3" y="211.4" width="13.3" height="48.6" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="378.6" y="237.3" width="13.3" height="22.7" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="392.9" y="247.0" width="13.3" height="13.0" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="407.1" y="253.5" width="13.3" height="6.5" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="421.4" y="250.3" width="13.3" height="9.7" fill="#E6A15B" fill-opacity="0.75"/>
-<rect x="435.7" y="256.8" width="13.3" height="3.2" fill="#E6A15B" fill-opacity="0.75"/>
-<text x="452" y="40" text-anchor="end" fill="#E6A15B">■ neighbor</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="330" font-family="sans-serif" font-size="11">
+<rect width="520" height="330" fill="white"/>
+<text x="260.0" y="18" text-anchor="middle" font-size="14" font-weight="bold">EXP-NEIGHBOR：邻居压力 L0-L3 的耗时分布（基本重叠 → 隔离有效）</text>
+<line x1="60" y1="32.0" x2="510" y2="32.0" stroke="#ddd"/>
+<text x="56" y="36.0" text-anchor="end">25%</text>
+<line x1="60" y1="82.0" x2="510" y2="82.0" stroke="#ddd"/>
+<text x="56" y="86.0" text-anchor="end">20%</text>
+<line x1="60" y1="132.0" x2="510" y2="132.0" stroke="#ddd"/>
+<text x="56" y="136.0" text-anchor="end">15%</text>
+<line x1="60" y1="182.0" x2="510" y2="182.0" stroke="#ddd"/>
+<text x="56" y="186.0" text-anchor="end">10%</text>
+<line x1="60" y1="232.0" x2="510" y2="232.0" stroke="#ddd"/>
+<text x="56" y="236.0" text-anchor="end">5%</text>
+<line x1="60" y1="282.0" x2="510" y2="282.0" stroke="#ddd"/>
+<text x="56" y="286.0" text-anchor="end">0%</text>
+<line x1="60" y1="282" x2="510" y2="282" stroke="#333"/>
+<text x="60.0" y="298" text-anchor="middle">59</text>
+<text x="124.3" y="298" text-anchor="middle">65</text>
+<text x="188.6" y="298" text-anchor="middle">71</text>
+<text x="252.9" y="298" text-anchor="middle">77</text>
+<text x="317.1" y="298" text-anchor="middle">83</text>
+<text x="381.4" y="298" text-anchor="middle">89</text>
+<text x="445.7" y="298" text-anchor="middle">94</text>
+<text x="510.0" y="298" text-anchor="middle">100</text>
+<text x="285.0" y="322" text-anchor="middle" font-size="12">一次任务的耗时 TEL（秒）</text>
+<text x="14" y="157.0" transform="rotate(-90 14 157.0)" text-anchor="middle" font-size="12">占本组任务的百分比</text>
+<rect x="300.0" y="232.0" width="14.5" height="50.0" fill="#4C7FB0" fill-opacity="0.55"/>
+<rect x="315.0" y="132.0" width="14.5" height="150.0" fill="#4C7FB0" fill-opacity="0.55"/>
+<rect x="330.0" y="32.0" width="14.5" height="250.0" fill="#4C7FB0" fill-opacity="0.55"/>
+<rect x="345.0" y="182.0" width="14.5" height="100.0" fill="#4C7FB0" fill-opacity="0.55"/>
+<rect x="360.0" y="132.0" width="14.5" height="150.0" fill="#4C7FB0" fill-opacity="0.55"/>
+<rect x="375.0" y="182.0" width="14.5" height="100.0" fill="#4C7FB0" fill-opacity="0.55"/>
+<rect x="390.0" y="232.0" width="14.5" height="50.0" fill="#4C7FB0" fill-opacity="0.55"/>
+<rect x="405.0" y="232.0" width="14.5" height="50.0" fill="#4C7FB0" fill-opacity="0.55"/>
+<rect x="420.0" y="232.0" width="14.5" height="50.0" fill="#4C7FB0" fill-opacity="0.55"/>
+<rect x="435.0" y="232.0" width="14.5" height="50.0" fill="#4C7FB0" fill-opacity="0.55"/>
+<rect x="370" y="36" width="12" height="12" fill="#4C7FB0" fill-opacity="0.7"/>
+<text x="386" y="46">L0 (n=20)</text>
+<rect x="90.0" y="265.3" width="14.5" height="16.7" fill="#7FB069" fill-opacity="0.55"/>
+<rect x="120.0" y="273.7" width="14.5" height="8.3" fill="#7FB069" fill-opacity="0.55"/>
+<rect x="270.0" y="257.0" width="14.5" height="25.0" fill="#7FB069" fill-opacity="0.55"/>
+<rect x="300.0" y="148.7" width="14.5" height="133.3" fill="#7FB069" fill-opacity="0.55"/>
+<rect x="315.0" y="82.0" width="14.5" height="200.0" fill="#7FB069" fill-opacity="0.55"/>
+<rect x="330.0" y="107.0" width="14.5" height="175.0" fill="#7FB069" fill-opacity="0.55"/>
+<rect x="345.0" y="157.0" width="14.5" height="125.0" fill="#7FB069" fill-opacity="0.55"/>
+<rect x="360.0" y="132.0" width="14.5" height="150.0" fill="#7FB069" fill-opacity="0.55"/>
+<rect x="375.0" y="232.0" width="14.5" height="50.0" fill="#7FB069" fill-opacity="0.55"/>
+<rect x="390.0" y="232.0" width="14.5" height="50.0" fill="#7FB069" fill-opacity="0.55"/>
+<rect x="405.0" y="240.3" width="14.5" height="41.7" fill="#7FB069" fill-opacity="0.55"/>
+<rect x="420.0" y="273.7" width="14.5" height="8.3" fill="#7FB069" fill-opacity="0.55"/>
+<rect x="435.0" y="265.3" width="14.5" height="16.7" fill="#7FB069" fill-opacity="0.55"/>
+<rect x="370" y="56" width="12" height="12" fill="#7FB069" fill-opacity="0.7"/>
+<text x="386" y="66">L1 (n=120)</text>
+<rect x="60.0" y="273.7" width="14.5" height="8.3" fill="#E6A15B" fill-opacity="0.55"/>
+<rect x="90.0" y="265.3" width="14.5" height="16.7" fill="#E6A15B" fill-opacity="0.55"/>
+<rect x="120.0" y="273.7" width="14.5" height="8.3" fill="#E6A15B" fill-opacity="0.55"/>
+<rect x="240.0" y="273.7" width="14.5" height="8.3" fill="#E6A15B" fill-opacity="0.55"/>
+<rect x="270.0" y="273.7" width="14.5" height="8.3" fill="#E6A15B" fill-opacity="0.55"/>
+<rect x="285.0" y="248.7" width="14.5" height="33.3" fill="#E6A15B" fill-opacity="0.55"/>
+<rect x="300.0" y="132.0" width="14.5" height="150.0" fill="#E6A15B" fill-opacity="0.55"/>
+<rect x="315.0" y="115.3" width="14.5" height="166.7" fill="#E6A15B" fill-opacity="0.55"/>
+<rect x="330.0" y="123.7" width="14.5" height="158.3" fill="#E6A15B" fill-opacity="0.55"/>
+<rect x="345.0" y="123.7" width="14.5" height="158.3" fill="#E6A15B" fill-opacity="0.55"/>
+<rect x="360.0" y="190.3" width="14.5" height="91.7" fill="#E6A15B" fill-opacity="0.55"/>
+<rect x="375.0" y="207.0" width="14.5" height="75.0" fill="#E6A15B" fill-opacity="0.55"/>
+<rect x="390.0" y="215.3" width="14.5" height="66.7" fill="#E6A15B" fill-opacity="0.55"/>
+<rect x="405.0" y="257.0" width="14.5" height="25.0" fill="#E6A15B" fill-opacity="0.55"/>
+<rect x="420.0" y="257.0" width="14.5" height="25.0" fill="#E6A15B" fill-opacity="0.55"/>
+<rect x="370" y="76" width="12" height="12" fill="#E6A15B" fill-opacity="0.7"/>
+<text x="386" y="86">L2 (n=120)</text>
+<rect x="270.0" y="273.7" width="14.5" height="8.3" fill="#C0392B" fill-opacity="0.55"/>
+<rect x="285.0" y="273.7" width="14.5" height="8.3" fill="#C0392B" fill-opacity="0.55"/>
+<rect x="300.0" y="198.7" width="14.5" height="83.3" fill="#C0392B" fill-opacity="0.55"/>
+<rect x="315.0" y="140.3" width="14.5" height="141.7" fill="#C0392B" fill-opacity="0.55"/>
+<rect x="330.0" y="40.3" width="14.5" height="241.7" fill="#C0392B" fill-opacity="0.55"/>
+<rect x="345.0" y="107.0" width="14.5" height="175.0" fill="#C0392B" fill-opacity="0.55"/>
+<rect x="360.0" y="157.0" width="14.5" height="125.0" fill="#C0392B" fill-opacity="0.55"/>
+<rect x="375.0" y="190.3" width="14.5" height="91.7" fill="#C0392B" fill-opacity="0.55"/>
+<rect x="390.0" y="240.3" width="14.5" height="41.7" fill="#C0392B" fill-opacity="0.55"/>
+<rect x="405.0" y="265.3" width="14.5" height="16.7" fill="#C0392B" fill-opacity="0.55"/>
+<rect x="420.0" y="265.3" width="14.5" height="16.7" fill="#C0392B" fill-opacity="0.55"/>
+<rect x="435.0" y="265.3" width="14.5" height="16.7" fill="#C0392B" fill-opacity="0.55"/>
+<rect x="450.0" y="273.7" width="14.5" height="8.3" fill="#C0392B" fill-opacity="0.55"/>
+<rect x="465.0" y="265.3" width="14.5" height="16.7" fill="#C0392B" fill-opacity="0.55"/>
+<rect x="480.0" y="273.7" width="14.5" height="8.3" fill="#C0392B" fill-opacity="0.55"/>
+<rect x="370" y="96" width="12" height="12" fill="#C0392B" fill-opacity="0.7"/>
+<text x="386" y="106">L3 (n=120)</text>
+<text x="512" y="306" text-anchor="end" fill="#888" font-size="10">L0-L3 中位 84.7s – 85.5s</text>
 </svg>
