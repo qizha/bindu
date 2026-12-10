@@ -1,0 +1,48 @@
+schema_version: v1alpha1
+experiment_id: exp_xneighbor_formal_v1
+experiment_types: [EXP-XNEIGHBOR]
+sandbox_platform:
+  default_provider: kuasar
+  providers:
+    kuasar:
+      type: kuasar_sandbox
+      enabled: true
+      aggregate_release: release-v0.2.2
+      e2b:
+        mode: sdk_bridge
+        bridge_uds: /tmp/sandbox-bench-e2b.sock
+        api_endpoint: http://127.0.0.1:23000
+        api_key_file: /home/qi/projects/bindu/deploy/ks-site/e2b_api_key
+        sdk_package: e2b
+        sdk_version: 2.25.1
+        timeout_seconds: 300
+      guest_control:
+        mode: platform_exec
+        agent_binary: /usr/local/bin/sandbox-bench-agent
+      template_bindings:
+        - {template_id: sb-bench-2c2048m, vcpu_count: 2, memory_mib: 2048, guest_agent_version: v1, content_hash: agent-v1-content, ready: true}
+matrix:
+  vcpu_counts: [2]
+  active_densities: [1]
+  neighbor_counts: [0, 1, 2, 3]
+  numa_modes: [platform_default]
+  neighbor_profiles: [cpu, memory_bandwidth, fsync]
+  pressure_levels: [L2]
+calibration_files:
+  L2: /home/qi/projects/bindu/deploy/ks-site/calibration.json
+workload: {id: WL-MIX, version: v2, cache_state: hot, content_hash: agent-v1-content, slo_ms: 90000, success_rate_min: 0.99}
+guest: {agent_version: v1, memory_mib: 2048}
+execution:
+  mode: formal
+  independent_runs: 5
+  tasks_per_cell: 3
+  warmup_tasks: 2
+  warmup_runs: 0
+  arrival: open_loop
+  arrival_interval_ms: 0
+  randomize_cell_order: true
+  timeout_seconds: 3600
+statistics: {confidence_level: 0.95, bootstrap_samples: 2000, report_p99: false, min_p99_samples: 100}
+storage: {mode: platform_default}
+cleanup: {always: true, keep_on_failure: false}
+host_observation: {available_physical_cpus: 8}

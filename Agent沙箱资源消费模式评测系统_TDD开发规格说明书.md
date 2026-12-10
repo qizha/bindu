@@ -61,6 +61,8 @@
 | M1 | 单沙箱核数扫描、单邻居压力、基础采集和校准 | 核数图基础版、单邻居干扰图 |
 | M2 | 多沙箱密度、NUMA 能力门控、混合邻居、完整采集 | 四图框架；有能力的数据生成完整图，无能力项明确缺图 |
 | M3 | 真实 Agent 资源轨迹回放、合成与真实对照 | 有数据支撑的真实轨迹图及合成／真实对照图 |
+| M4 | 核数柔性、同机对称密度争抢、单沙箱资源柔性（箱内共驻压力） | M4 既有历史报告与验收结论保持冻结 |
+| M5 | 跨沙箱非对称邻居争抢，独立 Victim 与 k 个 Neighbor VM | count/profile 汇总、P50 劣化比、P50/P95 伤害百分比 |
 
 # 3　范围与硬性约束
 
@@ -494,9 +496,11 @@ Kuasar 多实例 NUMA 对照还必须满足：
 - 每个被测实例同一时刻只运行一个 Victim，其余实例和池保持空闲，模板逻辑内容、vCPU、内存、存储和任务一致；
 - 多个仅“CPU＋内存同绑各自节点”的实例只能形成 local-nodeA／local-nodeB 对照，不得把其中一个改名为 remote。
 
-## 7.4 EXP-NEIGHBOR：受害者—邻居干扰
+## 7.4 EXP-NEIGHBOR：单沙箱资源柔性（箱内共驻压力）
 
-一个 Victim 执行固定任务；Neighbor 不计入 Goodput。
+M4 定位正名：EXP-CORE 测核数柔性，EXP-DENSITY 测同机对称密度争抢，EXP-NEIGHBOR 测单沙箱资源柔性。这里的 Neighbor 是运行在 Victim 同一沙箱内部的后台压力进程，不是另一台 VM；不得把该历史实验解释为跨沙箱邻居争抢。本说明不修改 M4 已冻结的配置、数据、历史报告数字或验收结论。
+
+一个 Victim 执行固定任务；箱内 Neighbor 不计入 Goodput。
 
 邻居类型：
 
@@ -510,6 +514,24 @@ Kuasar 多实例 NUMA 对照还必须满足：
 - `mixed`。
 
 每个类型执行多个经校准的压力档位；Provider 具备且能验证 shared／isolated 能力时执行存储对照，否则按实际可验证模式运行并记录缺口。`platform_default` 只表示平台默认存储，不得标为 shared 或 isolated。受害者相对 idle 基线的变化用于计算干扰，不允许将不同绝对压力的邻居仅按名称横向排名。
+
+## 7.4A M5 EXP-XNEIGHBOR：跨沙箱非对称邻居争抢
+
+目的：量化同一宿主机上独立 Neighbor VM 对 Victim VM 的跨沙箱资源伤害，与 7.4 的箱内共驻压力严格区分。`experiment_type=xneighbor`，每个 pressured cell 包含 1 个 Role=victim 和 k 个 Role=neighbor 的不同沙箱；受害者固定 WL-MIX v2，邻居不执行计分任务。
+
+执行顺序必须是：依次 Create/Probe k 个邻居→对每个 StartNeighbor 注入 profile 和校准档位→确认返回 running 且取得首帧 measured 压力指标→Create/Probe Victim（TTI=Create→Probe）→顺序执行 `warmup_tasks + tasks_per_cell` 个任务。邻居全程保活。任一步失败都生成 failedCell；退出先停止邻居压力，再 Delete 所有已创建的 Victim/Neighbor，Delete 失败时 ForceCleanup，干净 run 要求 cleanup_errors=0。manifest 记录全部沙箱，邻居指标以各自 sandbox_id 写入 metric_samples.jsonl。
+
+正式矩阵固定每沙箱 2 vCPU/2048 MiB、L2、5 independent runs、每 cell 3 个计分任务和 2 个预热任务：`neighbor_counts=[0,1,2,3]`、`neighbor_profiles=[cpu,memory_bandwidth,fsync]`。count=0 只生成 idle/L0 基线，不乘 profile/level；因此为 `(1+3×3)×5=50 cells`、`50×3=150 tasks`，目标约 3 小时。count=1/2/3 对应全 cell 2/4/6/8 vCPU；字段支持另加 count=4 做 10 vCPU 超配，但不属于当前正式矩阵。
+
+报告以相同负载、vCPU、NUMA 和存储范围内全部 count=0 有效 Victim 样本为共同基线，不区分 pressured profile，输出：
+
+```text
+degradation_ratio = P50 / baseline_P50
+harm_pct.p50_pct  = (P50 - baseline_P50) / baseline_P50 × 100%
+harm_pct.p95_pct  = (P95 - baseline_P95) / baseline_P95 × 100%
+```
+
+P50/P95 仅消费 valid+success+quality_pass 的 Victim，成功率分母保留失败。无有效基线时衍生指标为空，不得填零或 panic。正式配置和本地复跑命令见 `deploy/ks-site/exp-xneighbor-formal.yaml` 与 `docs/usage/experiments.md`；最小 smoke 只验证 0/2 邻居编排与清理，不形成性能结论。
 
 ## 7.5 EXP-TRACE：真实资源轨迹回放
 
@@ -789,6 +811,7 @@ guest:
 matrix:
   vcpu_counts: [1, 2, 4, 8]
   active_densities: [1, 2, 4, 8]
+  neighbor_counts: [0, 1, 2, 3]  # 仅 EXP-XNEIGHBOR；其他实验可省略
   numa_modes: [platform_default]
   neighbor_profiles: [idle, cpu, memory_bandwidth, metadata_io, data_io, fsync]
   pressure_levels: [L0, L1, L2, L3]
@@ -980,7 +1003,9 @@ submit_time, available_time, ae2el_ms,
 tti_ms, tel_ms, harness_ms, model_replay_ms,
 success, quality_pass, slo_pass,
 error_class, timeout, retry_count,
-artifact_hash, trace_id
+artifact_hash, trace_id,
+experiment_type, active_density, neighbor_count,
+neighbor_profile, pressure_level, valid
 ```
 
 失败和超时任务保留记录，不得从成功率分母删除。`numa_mode_actual` 只能依据运行时证据填写；证据不足时为 `unverified`，不得直接复制 `numa_mode_requested`。
@@ -1581,6 +1606,9 @@ Kuasar Adapter 的契约测试必须先通过 Fake Bridge，再运行真实 Kuas
 | IT-CTL-012 | 默认 Kuasar 路由 | 全实验只经过 SandboxPlatform，不产生直接 CH 调用 |
 | IT-CTL-013 | 第三方 Provider 替换 | 不改 Controller 即可运行同一 Conformance 和 smoke 实验 |
 | IT-CTL-014 | 通用 NUMA 请求端到端路由 | Controller 只提交通用 Placement；Adapter 选择 Domain，Handle 持久化，后续操作无跨 Endpoint 调用 |
+| IT-CTL-M5-001 | EXP-XNEIGHBOR 矩阵与启动顺序 | count=0 基线去重；正式矩阵 50 cells/150 任务；全部邻居 running 且有首帧指标后才创建 Victim |
+| IT-CTL-M5-002 | 跨沙箱失败清理 | 邻居或 Victim 失败均保留 failedCell；所有已创建沙箱停止压力并 Delete/ForceCleanup，无资源残留 |
+| UT-RPT-M5-001 | 跨沙箱伤害统计 | 按 count/profile 输出样本、成功率、P50/P95、degradation_ratio 和 harm_pct；无基线时不填零或 panic |
 
 # 20　真实环境 E2E 验收用例
 

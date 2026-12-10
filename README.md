@@ -2,7 +2,9 @@
 
 bindu 是基于 Kuasar Sandbox 的 Agent 沙箱资源消费模式评测仓库：用固定工作负载和可复现实验矩阵，测量虚拟中央处理器（vCPU）规格、活动密度、邻居干扰及非统一内存访问（NUMA）布局对任务时延的影响。
 
-## 当前能力：M4 v2 正式实验
+## 当前能力：M4 v2 正式实验与 M5 跨沙箱争抢
+
+M4 的三个资源实验定位分别为：EXP-CORE 测核数柔性，EXP-DENSITY 测同机对称密度争抢，EXP-NEIGHBOR 测**单沙箱资源柔性（箱内共驻压力）**。EXP-NEIGHBOR 的干扰进程运行在受害者沙箱内部，不是跨 VM 邻居实验；以下历史数据、代码标识和报告数字保持不变。
 
 以下数据来自 [2026-12-09-v2 正式报告](sandbox-bench/reports/2026-12-09-v2/summary.md)。TEL（工具调用时延：从调用发起到结果可供后续阶段使用）的 P50/P95 分别表示第 50/95 百分位数；成功率分母包含基础设施失败。三个已执行实验的成功率均为 **1.000**，达到 `success_rate_min: 0.99` 门禁。
 
@@ -10,10 +12,16 @@ bindu 是基于 Kuasar Sandbox 的 Agent 沙箱资源消费模式评测仓库：
 |---|---|---:|---:|---:|---|
 | EXP-CORE | 3 个 vCPU 点（1/2/4）× 5 independent runs = 15 cells；每 cell 10 任务，每核数 50 任务 | 150/150 | 1.000 | 65.7 s / 73.7 s | 已完成 M4 v2 |
 | EXP-DENSITY | 3 个密度点 D=1/2/4 × 5 independent runs = 15 cells；每 cell 的每个 worker 执行 10 任务，故各点分别为 50/100/200 任务 | 350/350 | 1.000 | 104.9 s / 120.4 s | 已完成 M4 v2；`D_SLO=2` |
-| EXP-NEIGHBOR | 19 个 profile×level 组合 × 5 independent runs = 95 cells；每 cell 4 任务，95/95 cells 全覆盖 | 380/380 | 1.000 | 85.0 s / 91.3 s | 已完成 M4 v2；采用完整干净的 attempt1 |
+| EXP-NEIGHBOR | 19 个 profile×level 组合 × 5 independent runs = 95 cells；每 cell 4 任务，95/95 cells 全覆盖 | 380/380 | 1.000 | 85.0 s / 91.3 s | 已完成 M4 v2；单沙箱资源柔性，采用完整干净的 attempt1 |
 | EXP-NUMA | local/remote/spread 需要多 NUMA 节点及运行时放置证据 | — | — | — | 当前验证机为单 NUMA，存在硬件缺口；按规格不伪造数据或图 |
 
 正式负载为 WL-MIX v2，依次执行 CPU 串行、内存、元数据 I/O、数据 I/O、持久化五个固定工作量阶段。不同实验的 `tasks_per_cell` 和密度 worker 数不同，不能套用一个统一的“每 cell 任务数”。
+
+### M5：EXP-XNEIGHBOR 跨沙箱非对称邻居争抢
+
+M5 在同一宿主机先创建 k 个独立邻居沙箱并确认 L2 压力已运行，再创建 1 个受害者沙箱执行 WL-MIX v2。正式配置 [`exp-xneighbor-formal.yaml`](deploy/ks-site/exp-xneighbor-formal.yaml) 使用 2c/2048m、`neighbor_counts=[0,1,2,3]`、CPU/内存带宽/fsync 三种压力、5 runs、每 cell 3 任务；count=0 基线不乘 profile，共 **50 cells / 150 任务**，目标约 3 小时。配置列表也可加入 count=4 以测试 10 vCPU 超配，但当前正式矩阵不执行该点。
+
+报告以所有 count=0 有效受害者样本为共同基线，输出 `degradation_ratio = P50 / baseline_P50`，以及 `harm_pct.p50_pct = (P50-baseline_P50)/baseline_P50×100%` 和同口径的 P95 伤害百分比。完整执行语义和复跑命令见[实验指南](docs/usage/experiments.md#m5-exp-xneighbor跨沙箱非对称邻居争抢)。
 
 ## 仓库结构
 

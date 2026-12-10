@@ -88,7 +88,7 @@ func runExperimentCommand(args []string, stdout, stderr io.Writer) int {
 	flags.SetOutput(stderr)
 	experiment := flags.String("experiment", "", "experiment YAML")
 	runDir := flags.String("run-dir", "", "output directory")
-	types := flags.String("types", "EXP-CORE", "comma-separated EXP-CORE,EXP-DENSITY,EXP-NEIGHBOR")
+	types := flags.String("types", "EXP-CORE", "comma-separated EXP-CORE,EXP-DENSITY,EXP-NEIGHBOR,EXP-XNEIGHBOR")
 	state := flags.String("state", "", "persistent adapter route directory")
 	if err := flags.Parse(args); err != nil {
 		return 2

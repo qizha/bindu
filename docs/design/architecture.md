@@ -45,18 +45,20 @@ flowchart LR
 2. **实验级预热**：`warmup_runs > 0` 时先执行同构的一个 independent run，写入 `warmup-run-NN/`，标记 `warmup_run=true`，不进入正式统计。
 3. **沙箱就绪**：为 cell/worker 创建沙箱并 Probe，测量 TTI；查询实际 vCPU、内存和模板信息，写入 Inventory。
 4. **邻居与任务级预热**：非 idle cell 启动经校准的邻居；每个 worker 先执行 `warmup_tasks`，这些任务不进入正式 `task_results.jsonl`。
-5. **开环正式任务**：按到达间隔启动任务，不因前一个任务变慢而取消后续到达。density cell 中 D 个 Measured Worker 并发，每个都执行正式任务；neighbor 中只有 Victim 计入结果。
+5. **正式任务**：M1–M4 按到达间隔开环启动任务，density cell 中 D 个 Measured Worker 并发，每个都执行正式任务；neighbor 中只有 Victim 计入结果。M5 xneighbor 则在同一 Victim 上依次执行预热和正式任务，邻居压力全程保活。
 6. **逐 cell 落盘**：每个 cell 完成后追加 `task_results.jsonl` 和 `metric_samples.jsonl`。失败、超时、质量失败、压力失配和基础设施异常均保留。
 7. **run 收尾**：所有 cell 结束后写 `manifest.json`、`inventory.jsonl`、`experiment.resolved.yaml`、`validity.json` 和 `events.jsonl`，再返回最终错误状态。
 8. **离线分析**：`analyze`/`report` 只读取原始结果，计算 P50/P95、可选 P99、bootstrap 置信区间、SLO Goodput、有效密度和劣化率；不会重跑实验，也不对缺失点插值。
 
-原始数据模型见 [`internal/domain/types.go`](../../sandbox-bench/internal/domain/types.go)，编排实现见 [`internal/controller/runner.go`](../../sandbox-bench/internal/controller/runner.go)。
+M5 `EXP-XNEIGHBOR` 使用独立 `runXNeighborCell`：依次创建并 Probe k 个 Role=neighbor 的独立沙箱，对每个启动经校准的压力，确认 `running` 和首帧有效指标后才创建 Role=victim 的沙箱。受害者 TTI 仍按 Create→Probe 计时。任一阶段失败都会保留失败结果并清理全部已创建沙箱；正常或失败退出都先停邻居压力，再 Delete（失败时 ForceCleanup）受害者和邻居。邻居首帧指标带各自 `sandbox_id` 写入 `metric_samples.jsonl`，全部沙箱写入 manifest。
+
+原始数据模型见 [`internal/domain/types.go`](../../sandbox-bench/internal/domain/types.go)，通用编排见 [`internal/controller/runner.go`](../../sandbox-bench/internal/controller/runner.go)，M5 独立路径见 [`internal/controller/xneighbor.go`](../../sandbox-bench/internal/controller/xneighbor.go)。
 
 ## 指标定义与分解
 
 | 字段 | 全称与含义 | 起点 → 终点 | 当前 WL-MIX v2 口径 |
 |---|---|---|---|
-| `tti_ms` | TTI（Time To Interactive，沙箱可交互时间） | 规范口径为沙箱创建/启动调用 → Guest 内首条 Probe 成功 | 每个沙箱一次并复制到其任务记录，不计入后续单任务 AE2EL；当前 runner 在 Create 返回后开始计时，落盘值只含 Create 后的 Probe 段，不含 Create 调用本身 |
+| `tti_ms` | TTI（Time To Interactive，沙箱可交互时间） | 规范口径为沙箱创建/启动调用 → Guest 内首条 Probe 成功 | 每个沙箱一次并复制到其任务记录，不计入后续单任务 AE2EL；当前 runner 在 Create 调用前开始计时，Probe 完成后停止，落盘值覆盖 Create→Probe 全段 |
 | `harness_ms` | 测试支架初始化时间 | 任务提交后 → 模型回放/工具阶段可开始 | 当前合成路径为 0 |
 | `model_replay_ms` | 固定模型输出/等待的回放时间 | 模型回放开始 → 工具阶段开始 | 当前不依赖真实大模型，该值为 0 |
 | `tel_ms` | TEL（工具调用时延：从调用发起到结果可供后续阶段使用） | Guest Agent 开始固定工作负载 → 五阶段和交付物完成、结果可用 | 由 Guest Agent 单调时钟测量；不能用 SDK `exec.duration_ms` 替代 |
@@ -88,7 +90,8 @@ run 级 `validity.json` 还要求无失败任务、无清理错误且 Inventory 
 
 - 通用：vCPU、NUMA、工作负载；
 - density：再乘活动密度 D；
-- neighbor：固定首个 vCPU 档位，再展开合法 `neighbor_profile × pressure_level` 组合。
+- neighbor：固定首个 vCPU 档位，再展开合法 `neighbor_profile × pressure_level` 组合；这是**单沙箱资源柔性/箱内共驻压力**，干扰进程与 Victim 位于同一沙箱；
+- xneighbor：展开 `neighbor_count × neighbor_profile × pressure_level`，但 count=0 只产生一个 idle/L0 基线点；每个 pressured cell 是同一宿主机上的 1 个 Victim VM 加 k 个 Neighbor VM，测**跨沙箱非对称邻居争抢**。
 
 每个逻辑点再乘 `independent_runs`，形成带 `-rNN` 后缀的实际 cell，再为每个 cell/worker 生成 `tasks_per_cell` 个任务。`randomize_cell_order: true` 使用固定 `seed` 打乱实际 cell 的执行顺序，降低时间和热态漂移；相同配置与种子可复现顺序。
 
@@ -97,6 +100,8 @@ core 任务数    = vCPU 点数 × NUMA 数 × workload 数 × independent_runs 
 density 任务数 = Σ(每个 density cell 的 D × tasks_per_cell)
 neighbor 任务数 = 合法 profile×level 组合数 × NUMA 数 × workload 数
                  × independent_runs × tasks_per_cell
+xneighbor 任务数 = (1 + Σ非零 count 点的 profile×level 组合数) × NUMA 数 × workload 数
+                   × independent_runs × tasks_per_cell
 ```
 
 neighbor 的合法组合不是简单笛卡尔积：存在非零档位时，`idle` 只配 `L0`，非 idle 只配 `L1/L2/L3`。本批次为 `1 + 6×3 = 19` 个组合，故 `19×5=95 cells`、`95×4=380 tasks`。
@@ -109,10 +114,14 @@ M4 v2 的实际拆分：
 | density | 3 D × 5 runs = 15 | D=1/2/4 时分别为 10/20/40 | 50+100+200=350 |
 | neighbor | 19 组合 × 5 runs = 95 | 4 | 380 |
 
+M4 定位正名：core=核数柔性，density=同机对称密度争抢，neighbor=单沙箱资源柔性/箱内共驻压力。该说明不改变 M4 历史数据、任务 ID 或报告数字。
+
+M5 正式矩阵为 count=0 的 1×5=5 cells，加上 count=1/2/3 × 3 profiles × 5 runs=45 cells，共 50 cells；每 cell 仅 Victim 执行 3 个计分任务，合计 150 任务。邻居数不额外乘 Victim 任务数。
+
 ## 报告与可追溯性
 
 `manifest.json` 固定工具、负载、Provider、平台 release、SDK、resolved config 摘要、沙箱资源和时间窗口；逐任务 JSONL 固定 cell/task、模板、角色、输入与交付物摘要、时延和有效性。报告只能从二者及指标样本生成。
 
-核心图的输入有过滤契约：core 只用 D=1、无邻居 Victim；density 只用 Measured Worker，Neighbor 不计 Goodput；neighbor 劣化以同 independent run 块内 idle 为基线；NUMA 只用 `numa_mode_actual=local` 且达到 `guest_memory_verified` 的基线。单 NUMA 或证据不足时保留缺口，不用 `platform_default` 冒充 local/remote/spread。
+核心图的输入有过滤契约：core 只用 D=1、无邻居 Victim；density 只用 Measured Worker，Neighbor 不计 Goodput；neighbor 劣化以同 independent run 块内 idle 为基线；xneighbor 按 count/profile 汇总有效 Victim，并以相同负载、vCPU、NUMA、存储范围内所有 count=0 样本为共同基线，输出 P50 比值及 P50/P95 伤害百分比；NUMA 只用 `numa_mode_actual=local` 且达到 `guest_memory_verified` 的基线。单 NUMA 或证据不足时保留缺口，不用 `platform_default` 冒充 local/remote/spread。
 
 完整使用与重试合并流程见[实验使用指南](../usage/experiments.md)，部署恢复见 [ks-site 运维指南](../deploy/ks-site.md)。

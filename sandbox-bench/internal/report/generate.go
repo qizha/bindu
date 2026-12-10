@@ -58,6 +58,9 @@ func Generate(results []domain.TaskResult, directory string, options GenerateOpt
 	if err := writeChartCSV(summary, filepath.Join(directory, "chart_data.csv")); err != nil {
 		return summary, err
 	}
+	if err := writeXNeighborCSV(summary.XNeighbor, filepath.Join(directory, "xneighbor_summary.csv")); err != nil {
+		return summary, err
+	}
 	data, err := json.MarshalIndent(summary, "", "  ")
 	if err != nil {
 		return summary, err
@@ -72,6 +75,12 @@ func Generate(results []domain.TaskResult, directory string, options GenerateOpt
 	}
 	if summary.WorkloadDurationOutOfBand && summary.WorkloadTELMedianMS != nil {
 		markdown += fmt.Sprintf("\n**WARNING:** WL-MIX v2 measured TEL median %.3f ms is outside the valid 45000-90000 ms band. Charts are diagnostic and must not be used for formal conclusions.\n", *summary.WorkloadTELMedianMS)
+	}
+	if len(summary.XNeighbor) > 0 {
+		markdown += "\n## EXP-XNEIGHBOR: cross-sandbox neighbor harm\n\n| neighbors | profile | samples | success rate | P50 ms | P95 ms | degradation ratio | harm P50 % | harm P95 % |\n|---:|---|---:|---:|---:|---:|---:|---:|---:|\n"
+		for _, point := range summary.XNeighbor {
+			markdown += fmt.Sprintf("| %d | %s | %d | %.6f | %.3f | %.3f | %s | %s | %s |\n", point.NeighborCount, point.Profile, point.N, point.SuccessRate, point.P50, point.P95, optionalNumber(point.DegradationRatio), optionalNumber(point.HarmPct.P50), optionalNumber(point.HarmPct.P95))
+		}
 	}
 	if err := os.WriteFile(filepath.Join(directory, "report.md"), []byte(markdown), 0o644); err != nil {
 		return summary, err

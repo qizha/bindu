@@ -66,7 +66,31 @@ func (c *Experiment) Validate() error {
 			return errors.New("sandbox_platform: aggregate release, SDK version and endpoint must be fixed")
 		}
 	}
+	for _, experimentType := range c.ExperimentTypes {
+		if experimentType == "EXP-XNEIGHBOR" {
+			if err := c.ValidateXNeighbor(); err != nil {
+				return err
+			}
+		}
+	}
 	return validateNUMAPlacement(p.NUMAPlacement)
+}
+
+func (c *Experiment) ValidateXNeighbor() error {
+	if len(c.Matrix.NeighborCounts) == 0 {
+		return errors.New("matrix.neighbor_counts: must not be empty for EXP-XNEIGHBOR")
+	}
+	seen := map[int]bool{}
+	for _, count := range c.Matrix.NeighborCounts {
+		if count < 0 {
+			return errors.New("matrix.neighbor_counts: values must be non-negative")
+		}
+		if seen[count] {
+			return fmt.Errorf("matrix.neighbor_counts: duplicate value %d", count)
+		}
+		seen[count] = true
+	}
+	return nil
 }
 
 func (c *Experiment) ValidateProvider() error {

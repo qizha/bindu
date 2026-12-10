@@ -29,7 +29,7 @@ README 提供可直接复制的[最小冒烟命令](../../README.md#快速开始
 | `sandbox_platform` | Provider、Bridge、模板、NUMA Domain 和 Observer 配置。 |
 | `host_observation` | Host 预留/可用物理核、存储根目录及可信映射要求。 |
 | `guest` | Guest Agent 版本、可选认证文件引用和每沙箱内存。 |
-| `matrix` | vCPU、密度、NUMA、邻居 Profile、压力档位五个维度。 |
+| `matrix` | vCPU、密度、M5 邻居数、NUMA、邻居 Profile、压力档位六个维度。 |
 | `workload` | 单个工作负载及 SLO/成功率门禁。 |
 | `workloads` | 可选工作负载列表；非空时代替单个 `workload` 参与矩阵展开。 |
 | `execution` | 正式/smoke、重复轮数、任务数、预热、到达和超时。 |
@@ -103,11 +103,12 @@ README 提供可直接复制的[最小冒烟命令](../../README.md#快速开始
 |---|---|
 | `vcpu_counts` | 每沙箱 vCPU 档位。EXP-CORE 全部展开；EXP-DENSITY 与密度组合；EXP-NEIGHBOR 固定使用列表第一个档位。 |
 | `active_densities` | 活动沙箱数 D。core/neighbor 强制为 1；density 展开所有点，D 个 Measured Worker 全部执行计分任务。 |
+| `neighbor_counts` | 仅 EXP-XNEIGHBOR 使用：独立邻居 VM 数 k，允许 0 和正整数，不允许重复。count=0 是不乘 profile/level 的基线；pressured cell 的 `active_density=k+1`。其他实验保持缺省即可。 |
 | `numa_modes` | `platform_default`、local、remote、spread。后三者有严格能力和证据门禁。 |
 | `neighbor_profiles` | idle、cpu、memory_capacity、memory_bandwidth、metadata_io、data_io、fsync，以及实现支持时的 mixed。core/density 只用 idle。 |
 | `pressure_levels` | L0/L1/L2/L3。存在非零档时，idle 只与 L0 组合，非 idle 只与非零档组合；因此当前 neighbor 为 19 个合法组合而非 28 个。 |
 
-即使某实验会忽略或固定一维，当前校验仍要求五个矩阵列表非空。cell 再乘 `independent_runs`，实际 ID 带 `-rNN` 后缀；密度任务数还要乘 D。
+即使某实验会忽略或固定一维，原有五个矩阵列表仍必须非空；声明或选择 EXP-XNEIGHBOR 时还要求 `neighbor_counts` 非空。cell 再乘 `independent_runs`，实际 ID 带 `-rNN` 后缀；密度任务数还要乘 D。
 
 ### `workload`
 
@@ -126,7 +127,7 @@ README 提供可直接复制的[最小冒烟命令](../../README.md#快速开始
 |---|---|
 | `mode` | `formal` 会要求非零档校准并启用 `pressure_mismatch` 门控；`smoke` 可放宽校准准入，但结果只能验证功能，不能作为正式性能结论。文件名含 smoke 不会自动改变模式；当前 `exp-core-smoke-m4.yaml` 仍是缩小样本的 `formal` 配置。 |
 | `independent_runs` | 每个逻辑维度点的独立重复数，生成 `-r00`、`-r01` 等实际 cells。M4 默认 5。 |
-| `tasks_per_cell` | core/neighbor 为每 Victim 的正式任务数；density 为**每个 Measured Worker**的正式任务数，所以每 cell 为 `D×tasks_per_cell`。 |
+| `tasks_per_cell` | core/neighbor/xneighbor 为每 Victim 的正式任务数；density 为**每个 Measured Worker**的正式任务数，所以每 cell 为 `D×tasks_per_cell`。xneighbor 的 k 个邻居只施压，不增加计分任务。 |
 | `warmup_tasks` | 每个 worker 在正式任务前执行的预热数；成功预热不写入正式任务结果，预热失败会使 cell 失败。 |
 | `warmup_runs` | 全矩阵前的实验级预热 run 数；每个预热 run 使用一个同构 independent run，写入 `warmup-run-NN/` 并整体排除统计。热态豁免可设 0，但应记录理由。 |
 | `arrival` | 到达过程，正式使用 `open_loop`（开环）：后续任务按到达计划启动，不因先前响应变慢而取消。 |
@@ -163,7 +164,7 @@ go build -o /tmp/sandbox-bench ./cmd/sandbox-bench
 | `/tmp/sandbox-bench capabilities --provider kuasar_sandbox` | 只读查询 Provider 能力和版本。 |
 | `/tmp/sandbox-bench validate --experiment <yaml>` | 解析、未知字段/矩阵/校准准入校验；不创建沙箱。 |
 | `/tmp/sandbox-bench calibrate --experiment <yaml> --output <json>` | 在真实 Provider 上执行压力校准并保存文件；需要维护窗口。 |
-| `/tmp/sandbox-bench run --experiment <yaml> --types EXP-CORE --run-dir <dir>` | 执行实验；`--types` 可逗号分隔 CORE/DENSITY/NEIGHBOR；可选 `--state` 指定路由目录。 |
+| `/tmp/sandbox-bench run --experiment <yaml> --types EXP-CORE --run-dir <dir>` | 执行实验；`--types` 可逗号分隔 CORE/DENSITY/NEIGHBOR/XNEIGHBOR；可选 `--state` 指定路由目录。 |
 | `/tmp/sandbox-bench analyze --run <dir>` | 读取 `task_results.jsonl`，写 `analysis.json` 并输出摘要。 |
 | `/tmp/sandbox-bench report --run <dir> --output <dir>` | 离线生成统计、CSV/JSON 和有数据支撑的图；省略 `--output` 时写 `<run>/report`。 |
 | `/tmp/sandbox-bench clean --run <dir>` | 清理 run 下 `tmp/artifacts/calibrate-work` 等本地临时目录，保留原始结果；平台沙箱清理由 runner 负责。 |
@@ -182,6 +183,8 @@ go build -o /tmp/sandbox-bench ./cmd/sandbox-bench
 - 即使返回 1，CLI 仍尽可能输出 `run_dir=... tasks=... cleanup_errors=...`。不要重跑覆盖同一目录，也不要删除失败行。
 
 ## 正式 M4 v2 配置与复跑
+
+M4 定位：EXP-CORE 是核数柔性，EXP-DENSITY 是同机对称密度争抢，EXP-NEIGHBOR 是**单沙箱资源柔性/箱内共驻压力**。EXP-NEIGHBOR 的 Neighbor 是受害者 VM 内的后台压力进程，不得称为跨沙箱争抢；该正名不改历史配置、数据或报告数字。跨 VM 非对称争抢由下文 M5 承担。
 
 入库定义：
 
@@ -235,6 +238,67 @@ NEIGHBOR_RUN="runs/exp-neighbor-v2-attempt$(date +%Y%m%d-%H%M%S)"
 ```
 
 任一实验返回 1 时停止后续正式实验并检查现场；不要为追求成功率直接反复重跑。连续失败保护见[协作规范](contributing.md)。
+
+## M5 EXP-XNEIGHBOR：跨沙箱非对称邻居争抢
+
+### 设计动机与执行契约
+
+M4 EXP-NEIGHBOR 把压力进程放在受害者沙箱内，测量单沙箱超配与资源柔性；M5 将每个压力进程放进独立 VM，用于量化同宿主机跨 VM 争抢。每个 pressured cell 包含 1 个 Victim 和 k 个 Neighbor，所有沙箱使用同一 2c/2048m READY 模板。controller 依次创建并 Probe 邻居、启动对应 profile 的校准压力，确认状态为 running 且取得首帧 measured 指标后，才创建并 Probe Victim。Victim 顺序执行 `warmup_tasks + tasks_per_cell` 个 WL-MIX v2 任务，邻居全程施压。
+
+任一邻居创建、Probe、压力就绪、Victim 或任务失败都会生成失败结果；所有已创建沙箱均 Delete，Delete 失败时 ForceCleanup。退出时先停止邻居压力再删除沙箱，`cleanup_errors=0` 才是干净 run。manifest 记录全部 `k+1` 个不同 sandbox ID；邻居首帧指标按 `sandbox_id` 写入 `metric_samples.jsonl`，计分 `TaskResult` 记录 `experiment_type=xneighbor`、`neighbor_count=k`、`active_density=k+1`、profile 和 pressure level。
+
+### 正式矩阵、伤害指标与复跑
+
+[`exp-xneighbor-formal.yaml`](../../deploy/ks-site/exp-xneighbor-formal.yaml) 固定 vCPU=2、L2、5 runs、每 cell 3 个计分任务和 2 个任务级预热：
+
+- count=0：1 个基线点 ×5=5 cells / 15 任务，不乘 profile；
+- count=1/2/3：3 counts ×3 profiles（cpu、memory_bandwidth、fsync）×5=45 cells / 135 任务；
+- 合计 **50 cells / 150 任务**，目标约 3 小时。count=3 时总共 4 VM×2=8 vCPU；可在列表另加 4 做 10 vCPU 超配实验，但不属于当前正式矩阵。
+
+报告按 workload/vCPU/NUMA/存储范围汇集全部 count=0 有效 Victim 样本作为基线，不区分 pressured profile。对每个 count/profile 点：
+
+```text
+degradation_ratio = P50 / baseline_P50
+harm_pct.p50_pct  = (P50 - baseline_P50) / baseline_P50 × 100%
+harm_pct.p95_pct  = (P95 - baseline_P95) / baseline_P95 × 100%
+```
+
+P50/P95 只使用 valid、success、quality_pass 的 Victim；成功率分母保留失败任务。没有基线或有效样本时衍生字段为空，不填零。`summary.json`/`analysis.json` 的 `xneighbor`、报告目录的 `xneighbor_summary.csv` 和 `report.md` 均包含这些结果。
+
+以下均为本地命令，不需要代理。正式实验会长时间占用 Host，必须先确认集群空闲，并且不要与烟测或其他实验并发：
+
+```bash
+cd /home/qi/projects/bindu/sandbox-bench
+mkdir -p /tmp/m5-formal-bin
+go build -o /tmp/m5-formal-bin/sandbox-bench ./cmd/sandbox-bench
+/tmp/m5-formal-bin/sandbox-bench validate \
+  --experiment /home/qi/projects/bindu/deploy/ks-site/exp-xneighbor-formal.yaml
+/tmp/m5-formal-bin/sandbox-bench run \
+  --experiment /home/qi/projects/bindu/deploy/ks-site/exp-xneighbor-formal.yaml \
+  --types EXP-XNEIGHBOR \
+  --state /tmp/m5-formal-state \
+  --run-dir runs/exp-xneighbor-formal-m5
+/tmp/m5-formal-bin/sandbox-bench report \
+  --run runs/exp-xneighbor-formal-m5 \
+  --output runs/exp-xneighbor-formal-m5/report
+```
+
+### 最小真实环境烟测
+
+[`exp-xneighbor-smoke.yaml`](../../deploy/ks-site/exp-xneighbor-smoke.yaml) 只含 count=0/2、cpu、1 run、每 cell 1 任务、无任务级预热，共 2 cells / 2 任务。它只验证真实链路和跨沙箱编排，不产生正式性能结论：
+
+```bash
+cd /home/qi/projects/bindu/sandbox-bench
+mkdir -p /tmp/m5-smoke-bin
+go build -o /tmp/m5-smoke-bin/sandbox-bench ./cmd/sandbox-bench
+/tmp/m5-smoke-bin/sandbox-bench run \
+  --experiment /home/qi/projects/bindu/deploy/ks-site/exp-xneighbor-smoke.yaml \
+  --types EXP-XNEIGHBOR \
+  --state /tmp/m5-smoke-state \
+  --run-dir runs/exp-xneighbor-smoke-m5
+```
+
+验收要求 rc=0、两任务均 success/quality_pass/valid、cleanup_errors=0；pressured cell 的 manifest 必须有 1 个 Victim 和 2 个 Neighbor，三个 sandbox ID 互不相同，且两个邻居均有首帧压力指标。保留 `runs/exp-xneighbor-smoke-m5/` 供复核。
 
 ## 重试—合并方法论
 

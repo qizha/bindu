@@ -13,6 +13,8 @@
 | EXP-DENSITY | 350 / 350 | 1.000 | 15 cells = 3 D × 5 runs；D=1/2/4 分别 50/100/200 任务 | 104.9 s / 120.4 s |
 | EXP-NEIGHBOR | 380 / 380 | 1.000 | 95/95 cells = 19 组合 × 5 runs；每 cell 4 任务 | 85.0 s / 91.3 s |
 
+M4 定位正名：EXP-CORE=核数柔性，EXP-DENSITY=同机对称密度争抢，EXP-NEIGHBOR=**单沙箱资源柔性/箱内共驻压力**。最后一个实验的干扰进程位于受害者沙箱内部；这里只澄清语义，不修改上述任何历史数字、数据文件或验收结论。
+
 三实验均通过 `success_rate_min: 0.99`。density 的 D=1/2/4 TEL P95 分别约为 71.2/87.5/123.6 s，90 s SLO 下 `D_SLO=2`。成功率与 SLO 必须分开解释：density `slo_pass=149/350`，neighbor `slo_pass=346/380`；neighbor 高压力级尾部越过 90 s 是预期测量现象，不影响其成功率 1.000 的事实。
 
 原始 run（仅本地存在）：
@@ -43,6 +45,12 @@
 4. **SLO 说明**：`slo_pass` 不是成功率门禁的同义词。neighbor 346/380、density 149/350 的 SLO 通过数都如实保留；不得删除尾部样本或将 SLO 越线改记为基础设施失败。
 
 EXP-NUMA 不在本批次出图：验证机只有单 NUMA，缺少 local/remote/spread 对照所需硬件和 Guest RAM 放置证据，按规格保留缺口，不伪造。
+
+## M5：EXP-XNEIGHBOR 跨沙箱邻居争抢
+
+M5 在同一宿主机部署 1 个 Victim VM 和 k 个独立 Neighbor VM，邻居先就绪并持续施加 L2 压力，再运行 Victim 的 WL-MIX v2。正式配置为 count=0/1/2/3、cpu/memory_bandwidth/fsync、5 runs、每 cell 3 任务；count=0 基线去重，总计 50 cells / 150 任务。复跑命令见[实验指南](../../docs/usage/experiments.md#m5-exp-xneighbor跨沙箱非对称邻居争抢)。
+
+M5 离线报告新增 `xneighbor` 摘要、`xneighbor_summary.csv` 和 Markdown 汇总表，字段包括邻居数、profile、有效样本数、成功率、P50/P95、`degradation_ratio` 和 `harm_pct`。后者分别报告 P50/P95 相对全部 count=0 共同基线的劣化百分比。没有有效基线时字段为空，不填零。正式 150 任务尚未执行，因此本目录当前没有 M5 正式性能数字；本地 smoke 只用于链路验收，不归档为性能结论。
 
 ## 归档规范
 

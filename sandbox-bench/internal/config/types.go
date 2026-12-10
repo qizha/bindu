@@ -119,6 +119,7 @@ type GuestConfig struct {
 type MatrixConfig struct {
 	VCPUCounts       []int    `yaml:"vcpu_counts" json:"vcpu_counts"`
 	ActiveDensities  []int    `yaml:"active_densities" json:"active_densities"`
+	NeighborCounts   []int    `yaml:"neighbor_counts,omitempty" json:"neighbor_counts,omitempty"`
 	NUMAModes        []string `yaml:"numa_modes" json:"numa_modes"`
 	NeighborProfiles []string `yaml:"neighbor_profiles" json:"neighbor_profiles"`
 	PressureLevels   []string `yaml:"pressure_levels" json:"pressure_levels"`

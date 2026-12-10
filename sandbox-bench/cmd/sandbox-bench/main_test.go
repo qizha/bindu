@@ -71,6 +71,14 @@ func TestValidateRejectsUnknownField(t *testing.T) {
 		t.Fatalf("%d %s", code, errOut.String())
 	}
 }
+func TestM5RunTypesHelpIncludesXNeighbor(t *testing.T) {
+	var out, errOut bytes.Buffer
+	_ = run([]string{"run", "--help"}, &out, &errOut)
+	if !strings.Contains(errOut.String(), "EXP-XNEIGHBOR") {
+		t.Fatalf("run --help does not advertise M5: %s", errOut.String())
+	}
+}
+
 func TestM1CommandsRequireInputs(t *testing.T) {
 	for _, command := range []string{"calibrate", "run", "analyze", "report", "clean"} {
 		var out, errOut bytes.Buffer

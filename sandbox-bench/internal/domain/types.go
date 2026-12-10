@@ -49,6 +49,7 @@ type TaskResult struct {
 	TraceID           string    `json:"trace_id"`
 	ExperimentType    string    `json:"experiment_type"`
 	ActiveDensity     int       `json:"active_density"`
+	NeighborCount     int       `json:"neighbor_count"`
 	VCPUCount         int       `json:"vcpu_count"`
 	GuestVCPUCount    int       `json:"guest_vcpu_count,omitempty"`
 	NeighborProfile   string    `json:"neighbor_profile"`

@@ -508,6 +508,7 @@ type Summary struct {
 	DSLO                      []DensitySLOPoint      `json:"d_slo,omitempty"`
 	NUMA                      []NUMAPoint            `json:"numa,omitempty"`
 	Neighbor                  []NeighborPoint        `json:"neighbor,omitempty"`
+	XNeighbor                 []XNeighborPoint       `json:"xneighbor,omitempty"`
 	WorkloadDurationOutOfBand bool                   `json:"workload_duration_out_of_band"`
 	WorkloadTELMedianMS       *float64               `json:"workload_tel_median_ms,omitempty"`
 }
@@ -541,7 +542,7 @@ func BuildSummary(results []domain.TaskResult) Summary {
 		}
 	}
 	results = formal
-	s := Summary{SchemaVersion: "v1alpha1", Charts: map[string]ChartStatus{}, Core: CoreChartData(results), Density: DensityChartData(results), Neighbor: NeighborChartData(results)}
+	s := Summary{SchemaVersion: "v1alpha1", Charts: map[string]ChartStatus{}, Core: CoreChartData(results), Density: DensityChartData(results), Neighbor: NeighborChartData(results), XNeighbor: XNeighborChartData(results)}
 	s.DSLO = densitySLO(s.Density)
 	s.NUMA, _ = NUMAChartData(results)
 	s.WorkloadDurationOutOfBand, s.WorkloadTELMedianMS = workloadDurationValidity(results)

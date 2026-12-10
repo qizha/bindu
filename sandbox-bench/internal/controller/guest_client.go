@@ -68,8 +68,13 @@ func (g *SPIGuest) RunWorkload(ctx context.Context, handle platform.SandboxHandl
 }
 
 func (g *SPIGuest) StartNeighbor(ctx context.Context, handle platform.SandboxHandle, cell Cell) (string, []domain.MetricSample, error) {
+	id, _, samples, err := g.StartNeighborWithState(ctx, handle, cell)
+	return id, samples, err
+}
+
+func (g *SPIGuest) StartNeighborWithState(ctx context.Context, handle platform.SandboxHandle, cell Cell) (string, string, []domain.MetricSample, error) {
 	response, err := g.call(ctx, handle, guest.Request{Operation: guest.OperationStartNeighbor, IdempotencyKey: cell.ID, NeighborKind: cell.NeighborKind(), Parameters: cell.NeighborParameters, Components: cell.NeighborComponents, Profile: neighbor.Profile{ID: cell.NeighborProfile, Version: "v1", Seed: int64(cell.VCPUCount), Phases: []neighbor.Phase{{ID: "pressure", Duration: g.Timeout}}}})
-	return response.NeighborID, response.Metrics, err
+	return response.NeighborID, response.NeighborState, response.Metrics, err
 }
 
 func (g *SPIGuest) StopNeighbor(ctx context.Context, handle platform.SandboxHandle, id string) error {

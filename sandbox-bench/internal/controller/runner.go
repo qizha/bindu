@@ -25,6 +25,7 @@ type Cell struct {
 	ExperimentType     string                  `json:"experiment_type"`
 	VCPUCount          int                     `json:"vcpu_count"`
 	ActiveDensity      int                     `json:"active_density"`
+	NeighborCount      int                     `json:"neighbor_count"`
 	NUMAMode           string                  `json:"numa_mode"`
 	NeighborProfile    string                  `json:"neighbor_profile"`
 	PressureLevel      string                  `json:"pressure_level"`
@@ -38,6 +39,13 @@ type Cell struct {
 func ExpandCells(cfg *config.Experiment, experimentTypes []string) ([]Cell, error) {
 	if cfg == nil || len(experimentTypes) == 0 {
 		return nil, errors.New("experiment configuration and type required")
+	}
+	for _, experimentType := range experimentTypes {
+		if experimentType == "EXP-XNEIGHBOR" {
+			if err := cfg.ValidateXNeighbor(); err != nil {
+				return nil, err
+			}
+		}
 	}
 	workloads := cfg.Workloads
 	if len(workloads) == 0 {
@@ -70,6 +78,20 @@ func ExpandCells(cfg *config.Experiment, experimentTypes []string) ([]Cell, erro
 									}
 									sequence++
 									cells = append(cells, Cell{ID: fmt.Sprintf("neighbor-%03d-r%02d", sequence, run), ExperimentType: "neighbor", VCPUCount: vcpu, ActiveDensity: 1, NUMAMode: mode, NeighborProfile: profile, PressureLevel: level, Role: domain.RoleVictim, Workload: workloadConfig, IndependentRun: run})
+								}
+							}
+						case "EXP-XNEIGHBOR":
+							for _, count := range cfg.Matrix.NeighborCounts {
+								if count == 0 {
+									sequence++
+									cells = append(cells, Cell{ID: fmt.Sprintf("xneighbor-%03d-r%02d", sequence, run), ExperimentType: "xneighbor", VCPUCount: vcpu, ActiveDensity: 1, NeighborCount: 0, NUMAMode: mode, NeighborProfile: "idle", PressureLevel: "L0", Role: domain.RoleVictim, Workload: workloadConfig, IndependentRun: run})
+									continue
+								}
+								for _, profile := range cfg.Matrix.NeighborProfiles {
+									for _, level := range cfg.Matrix.PressureLevels {
+										sequence++
+										cells = append(cells, Cell{ID: fmt.Sprintf("xneighbor-%03d-r%02d", sequence, run), ExperimentType: "xneighbor", VCPUCount: vcpu, ActiveDensity: count + 1, NeighborCount: count, NUMAMode: mode, NeighborProfile: profile, PressureLevel: level, Role: domain.RoleVictim, Workload: workloadConfig, IndependentRun: run})
+									}
 								}
 							}
 						default:
@@ -225,7 +247,15 @@ func (r *Runner) run(ctx context.Context, cfg *config.Experiment, experimentType
 	}
 	failedTasks := 0
 	for _, cell := range cells {
-		cellResults, cellMetrics, manifestEntries, cleanupErrs := r.runCell(ctx, cfg, cell)
+		var cellResults []domain.TaskResult
+		var cellMetrics []domain.MetricSample
+		var manifestEntries []domain.SandboxManifestEntry
+		var cleanupErrs []error
+		if cell.ExperimentType == "xneighbor" {
+			cellResults, cellMetrics, manifestEntries, cleanupErrs = r.runXNeighborCell(ctx, cfg, cell)
+		} else {
+			cellResults, cellMetrics, manifestEntries, cleanupErrs = r.runCell(ctx, cfg, cell)
+		}
 		result.Results = append(result.Results, cellResults...)
 		result.Metrics = append(result.Metrics, cellMetrics...)
 		result.Manifest.Sandboxes = append(result.Manifest.Sandboxes, manifestEntries...)
@@ -554,5 +584,5 @@ func (r *Runner) failedCell(cell Cell, worker int, sandboxID string, cause error
 		ocr = float64(cell.ActiveDensity*cell.VCPUCount) / float64(r.physicalCores)
 		ocrAvailable = true
 	}
-	return []domain.TaskResult{{RunID: r.RunID, IndependentRun: cell.IndependentRun, CellID: cell.ID, TaskID: workerTaskID(cell, worker, "infrastructure"), SandboxID: sandboxID, PlatformSandboxID: sandboxID, Role: role, Provider: r.provider.Name(), ExperimentType: cell.ExperimentType, ActiveDensity: cell.ActiveDensity, VCPUCount: cell.VCPUCount, NeighborProfile: cell.NeighborProfile, PressureLevel: cell.PressureLevel, NUMAModeRequested: cell.NUMAMode, NUMAModeActual: actualMode, NUMAVerification: verification, WorkloadID: cell.Workload.ID, WorkloadVersion: string(cell.Workload.Version), SLOMS: cell.Workload.SLOMS, SuccessRateMin: cell.Workload.SuccessRateMin, OCR: ocr, OCRAvailable: ocrAvailable, Success: false, QualityPass: false, Valid: false, WarmupRun: r.warmup, ErrorClass: class, ErrorMessage: cause.Error(), Timeout: errors.Is(cause, context.DeadlineExceeded), SubmitTime: now, AvailableTime: now}}
+	return []domain.TaskResult{{RunID: r.RunID, IndependentRun: cell.IndependentRun, CellID: cell.ID, TaskID: workerTaskID(cell, worker, "infrastructure"), SandboxID: sandboxID, PlatformSandboxID: sandboxID, Role: role, Provider: r.provider.Name(), ExperimentType: cell.ExperimentType, ActiveDensity: cell.ActiveDensity, NeighborCount: cell.NeighborCount, VCPUCount: cell.VCPUCount, NeighborProfile: cell.NeighborProfile, PressureLevel: cell.PressureLevel, NUMAModeRequested: cell.NUMAMode, NUMAModeActual: actualMode, NUMAVerification: verification, WorkloadID: cell.Workload.ID, WorkloadVersion: string(cell.Workload.Version), SLOMS: cell.Workload.SLOMS, SuccessRateMin: cell.Workload.SuccessRateMin, OCR: ocr, OCRAvailable: ocrAvailable, Success: false, QualityPass: false, Valid: false, WarmupRun: r.warmup, ErrorClass: class, ErrorMessage: cause.Error(), Timeout: errors.Is(cause, context.DeadlineExceeded), SubmitTime: now, AvailableTime: now}}
 }
