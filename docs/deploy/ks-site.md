@@ -181,6 +181,35 @@ sudo nft list chain ip nat postrouting
 
 上述检查可避免重复添加等价规则。不要清除整机其他 NAT 规则。恢复完成后按顺序验证：veth 两端地址 → root 路由 → 两条 NAT → registry → 模板/API。若模板在重启后不可用，再执行上述模板重建套路；2026-12-09-v2 批次即通过该网络恢复和 publications/registry 缓存命中的模板重建恢复实验。
 
+### 4. 恢复容器内 `mgmt` 命名空间到 registry 的通路（重建模板前必查）
+
+构建 guest 拉取 `169.254.169.254:5000` 走容器内的 `mgmt` 网络命名空间。容器重启后若重建日志报 `resolve 169.254.169.254:5000 ... i/o timeout`，需恢复 `mgmt` 到 `172.17.0.1:5000` 的通路：
+
+> **网段冲突注意**：本机 `veth250b` 已占用 `10.250.0.2/30`，容器内 `mgmt` veth 必须使用不冲突的 `10.251.0.0/30`，否则同网段冲突会导致对端 ping 不通、`curl` 报 `No route to host`。
+
+```bash
+docker exec ks-site sh -c '
+  ip link add veth-rm type veth peer name veth-mr
+  ip link set veth-mr netns mgmt
+  ip addr add 10.251.0.1/30 dev veth-rm && ip link set veth-rm up
+  ip netns exec mgmt ip addr add 10.251.0.2/30 dev veth-mr
+  ip netns exec mgmt ip link set veth-mr up
+  ip netns exec mgmt ip route replace default via 10.251.0.1
+  ip route replace 100.100.96.0/20 via 10.251.0.2 dev veth-rm
+  nft add table ip nat
+  nft add chain ip nat POSTROUTING "{ type nat hook postrouting priority 100; }"
+  nft add rule ip nat POSTROUTING ip saddr 100.100.96.0/20 oifname eth0 masquerade
+  nft add rule ip nat POSTROUTING ip saddr 10.251.0.0/30 oifname eth0 masquerade
+'
+docker exec ks-site ip netns exec mgmt curl -fsS -m 4 http://172.17.0.1:5000/v2/_catalog
+```
+
+期望返回 `{"repositories":["sandbox-bench-base"]}`。若 `GET /templates` 返回 0 或创建报 `unknown profile "sb"`，重新执行 `/tmp/rebuild_snp_templates.sh`；它只重启容器内 `node-conductor.service`，不会清除上述 veth/NAT。
+
+### 5. 多沙箱实验的资源池配额
+
+`deploy/ks-site/node-conductor/conf.d/90-instance.yaml` 的 `resource_listen.pools[].allocatable` 限制全节点可分配总量。默认 `cpu: 5 / memory: 7GiB` 最多容纳 4 个 `1c1G` 沙箱；跨沙箱争抢实验（M5）使用 `2c2G` 沙箱，需调至 `cpu: 10 / memory: 12GiB` 后重启 `ks-site` 容器并执行上述 1–4 步。容器重启后的前约 5 秒 runner 尚未上报容量，立即创建会瞬态返回 `503 node resources temporarily unavailable`，等待约 30 秒再跑；多沙箱 cell 删除后资源池异步回收约需 30–45 秒，紧邻的下一格可能撞上回收窗口，缺失样本按[重试-合并](../usage/experiments.md)补齐。
+
 ## `calibration.json` 的作用与结构
 
 [`deploy/ks-site/calibration.json`](../../deploy/ks-site/calibration.json) 把 L1/L2/L3 展示档位绑定到特定 Host 上实测、稳定的开环邻居参数。L0 是 idle 基线，不需要校准文件。它不是跨机器通用常数，Host、内核、平台 release、Guest Agent、模板/文件系统、存储、负载版本或资源控制变化后必须重新校准。

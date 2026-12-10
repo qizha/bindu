@@ -19,8 +19,8 @@ resource_listen:
   pools:
     - name: default
       allocatable:
-        cpu: 5
-        memory: 7GiB
+        cpu: 10
+        memory: 12GiB
 units:
   runner_pools:
     - name: r0
