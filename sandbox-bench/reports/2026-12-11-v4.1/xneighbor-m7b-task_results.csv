@@ -1,0 +1,9 @@
+task_id,cell_id,neighbor_count,neighbor_profile,cpu_quota_cores,valid,slo_pass,tel_ms,tti_ms
+xneighbor-001-r00-task-0000,xneighbor-001-r00,3,cpu,6,True,True,83914.455,713.399
+xneighbor-001-r00-task-0001,xneighbor-001-r00,3,cpu,6,True,True,80301.351,713.399
+xneighbor-001-r00-task-0000,xneighbor-001-r00,4,cpu,6,True,False,93007.044,410.482
+xneighbor-001-r00-task-0001,xneighbor-001-r00,4,cpu,6,True,True,86290.652,410.482
+xneighbor-001-r00-task-0000,xneighbor-001-r00,5,cpu,8,True,False,96777.609,688.493
+xneighbor-001-r00-task-0001,xneighbor-001-r00,5,cpu,8,True,False,100501.958,688.493
+xneighbor-001-r00-task-0000,xneighbor-001-r00,5,cpu,6,True,False,91584.635,780.452
+xneighbor-001-r00-task-0001,xneighbor-001-r00,5,cpu,6,True,False,92620.791,780.452

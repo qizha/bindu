@@ -1,0 +1,55 @@
+{
+  "generated_at": "2026-12-11 15:31",
+  "note": "M7b exploratory probe: 1 independent run x 2 scored tasks per cell (n=2), same SMT pinning as M7.",
+  "baseline_m7_p50_s": 62.6683545,
+  "cells": [
+    {
+      "neighbor_count": 3,
+      "cpu_quota_cores": 6,
+      "n": 2,
+      "p50_s": 82.107903,
+      "min_s": 80.301351,
+      "max_s": 83.914455,
+      "harm_p50_pct": 31.01972064704521,
+      "slo_ok": 2,
+      "nr_throttled_delta": 615,
+      "pin_verified": true
+    },
+    {
+      "neighbor_count": 4,
+      "cpu_quota_cores": 6,
+      "n": 2,
+      "p50_s": 89.648848,
+      "min_s": 86.29065200000001,
+      "max_s": 93.007044,
+      "harm_p50_pct": 43.05281942579169,
+      "slo_ok": 1,
+      "nr_throttled_delta": 752,
+      "pin_verified": true
+    },
+    {
+      "neighbor_count": 5,
+      "cpu_quota_cores": 8,
+      "n": 2,
+      "p50_s": 98.6397835,
+      "min_s": 96.777609,
+      "max_s": 100.501958,
+      "harm_p50_pct": 57.39967051472525,
+      "slo_ok": 0,
+      "nr_throttled_delta": 0,
+      "pin_verified": true
+    },
+    {
+      "neighbor_count": 5,
+      "cpu_quota_cores": 6,
+      "n": 2,
+      "p50_s": 92.102713,
+      "min_s": 91.58463499999999,
+      "max_s": 92.620791,
+      "harm_p50_pct": 46.96845598522934,
+      "slo_ok": 0,
+      "nr_throttled_delta": 1024,
+      "pin_verified": true
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="390" font-family="sans-serif" font-size="12">
+<rect width="800" height="390" fill="white"/>
+<text x="400.0" y="20" text-anchor="middle" font-size="15" font-weight="bold">M6 稳态保活邻居争抢：受害者耗时 vs 邻居数（实线=P50，虚线=P95）</text>
+<line x1="60" y1="314.2" x2="690" y2="314.2" stroke="#eee"/>
+<text x="54" y="318.2" text-anchor="end">60s</text>
+<line x1="60" y1="266.8" x2="690" y2="266.8" stroke="#eee"/>
+<text x="54" y="270.8" text-anchor="end">75s</text>
+<line x1="60" y1="219.5" x2="690" y2="219.5" stroke="#eee"/>
+<text x="54" y="223.5" text-anchor="end">90s</text>
+<line x1="60" y1="172.1" x2="690" y2="172.1" stroke="#eee"/>
+<text x="54" y="176.1" text-anchor="end">105s</text>
+<line x1="60" y1="124.7" x2="690" y2="124.7" stroke="#eee"/>
+<text x="54" y="128.7" text-anchor="end">120s</text>
+<line x1="60" y1="77.4" x2="690" y2="77.4" stroke="#eee"/>
+<text x="54" y="81.4" text-anchor="end">135s</text>
+<line x1="60" y1="30.0" x2="690" y2="30.0" stroke="#eee"/>
+<text x="54" y="34.0" text-anchor="end">150s</text>
+<line x1="60" y1="219.5" x2="690" y2="219.5" stroke="#8E44AD" stroke-width="1.6" stroke-dasharray="6,4"/>
+<text x="746" y="214.5" text-anchor="end" fill="#8E44AD" font-size="11">90s SLO</text>
+<line x1="60" y1="305.4" x2="690" y2="305.4" stroke="#777" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="694" y="300.4" fill="#555" font-size="11">基线 62.8s</text>
+<text x="60.0" y="350" text-anchor="middle">0</text>
+<text x="138.8" y="350" text-anchor="middle">1</text>
+<text x="217.5" y="350" text-anchor="middle">2</text>
+<text x="296.2" y="350" text-anchor="middle">3</text>
+<text x="375.0" y="350" text-anchor="middle">4</text>
+<text x="453.8" y="350" text-anchor="middle">5</text>
+<text x="532.5" y="350" text-anchor="middle">6</text>
+<text x="611.2" y="350" text-anchor="middle">7</text>
+<text x="690.0" y="350" text-anchor="middle">8</text>
+<text x="375.0" y="380" text-anchor="middle">同机持续保活邻居沙箱数量（每沙箱 2 vCPU / 2GiB；受害者固定 2 vCPU）</text>
+<path d="M60.0,305.4 L138.8,255.4 L217.5,83.8" fill="none" stroke="#C0392B" stroke-width="2.3"/>
+<circle cx="60.0" cy="305.4" r="3.6" fill="#C0392B"/>
+<circle cx="138.8" cy="255.4" r="3.6" fill="#C0392B"/>
+<circle cx="217.5" cy="83.8" r="3.6" fill="#C0392B"/>
+<path d="M60.0,291.0 L138.8,228.6 L217.5,56.8" fill="none" stroke="#C0392B" stroke-width="2.3" stroke-dasharray="5,4"/>
+<circle cx="60.0" cy="291.0" r="3.6" fill="#C0392B"/>
+<circle cx="138.8" cy="228.6" r="3.6" fill="#C0392B"/>
+<circle cx="217.5" cy="56.8" r="3.6" fill="#C0392B"/>
+<text x="224.5" y="87.8" fill="#C0392B" font-size="11" font-weight="bold">133.0s (+112%)</text>
+<path d="M60.0,305.4 L375.0,238.4 L453.8,221.3 L532.5,190.3" fill="none" stroke="#7FB069" stroke-width="2.3"/>
+<circle cx="375.0" cy="238.4" r="3.6" fill="#7FB069"/>
+<circle cx="453.8" cy="221.3" r="3.6" fill="#7FB069"/>
+<circle cx="532.5" cy="190.3" r="3.6" fill="#7FB069"/>
+<path d="M60.0,291.0 L375.0,236.1 L453.8,211.6 L532.5,175.4" fill="none" stroke="#7FB069" stroke-width="2.3" stroke-dasharray="5,4"/>
+<circle cx="375.0" cy="236.1" r="3.6" fill="#7FB069"/>
+<circle cx="453.8" cy="211.6" r="3.6" fill="#7FB069"/>
+<circle cx="532.5" cy="175.4" r="3.6" fill="#7FB069"/>
+<text x="539.5" y="194.3" fill="#7FB069" font-size="11" font-weight="bold">99.2s (+58%)</text>
+<path d="M60.0,305.4 L532.5,270.1" fill="none" stroke="#4C7FB0" stroke-width="2.3"/>
+<circle cx="532.5" cy="270.1" r="3.6" fill="#4C7FB0"/>
+<path d="M60.0,291.0 L532.5,252.6" fill="none" stroke="#4C7FB0" stroke-width="2.3" stroke-dasharray="5,4"/>
+<circle cx="532.5" cy="252.6" r="3.6" fill="#4C7FB0"/>
+<text x="539.5" y="274.1" fill="#4C7FB0" font-size="11" font-weight="bold">74.0s (+18%)</text>
+<line x1="76" y1="42" x2="100" y2="42" stroke="#C0392B" stroke-width="3"/>
+<text x="105" y="46" fill="#333">CPU 打满</text>
+<line x1="226" y1="42" x2="250" y2="42" stroke="#4C7FB0" stroke-width="3"/>
+<text x="255" y="46" fill="#333">内存带宽</text>
+<line x1="376" y1="42" x2="400" y2="42" stroke="#7FB069" stroke-width="3"/>
+<text x="405" y="46" fill="#333">fsync 刷盘</text>
+</svg>

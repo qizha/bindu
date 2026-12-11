@@ -1,0 +1,890 @@
+{
+  "generated_at": "2026-12-11 14:11",
+  "base_report_commit": "dc21d66",
+  "daemon_fix_commit": "3ef5501a56ffb2d7be243af0d3ebfb023d37465c",
+  "host": {
+    "cpu": "Intel Core i7-1165G7 (4 physical cores / 8 SMT threads)",
+    "smt_pairs": [
+      [
+        0,
+        4
+      ],
+      [
+        1,
+        5
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        7
+      ]
+    ],
+    "resctrl": "cat_l2/cdp_l2 only (no cat_l3 / mba)",
+    "container": "ks-site (privileged=true, cpu.max=600000 100000, cpuset=0-7, memory.max=12GiB)",
+    "vmm": "Cloud Hypervisor (/opt/node-infra/bin/cloud-hypervisor)"
+  },
+  "pinning_policy": {
+    "victim": "all CH threads -> 0-1,4-5; vcpu0 -> 0, vcpu1 -> 1 (dedicated physical cores 0,1)",
+    "neighbors_and_host": "all threads -> 2-3,6-7; neighbor i vcpus -> [2,3] if even else [6,7]",
+    "evidence": "per-cell m7_pinning.log (verified vcpu0=0,vcpu1=1 on victim; vcpu0=2,vcpu1=3 or 6,7 on neighbors)"
+  },
+  "baseline": {
+    "m6_unpinned": {
+      "p50_s": 62.779336,
+      "p95_s": 67.36298375
+    },
+    "m7_pinned": {
+      "p50_s": 62.6683545,
+      "p95_s": 63.648926749999994
+    }
+  },
+  "freq_loaded_buckets": {
+    "12:00": {
+      "loaded_samples": 161,
+      "avg_all_logical_mhz": 3313.0
+    },
+    "12:30": {
+      "loaded_samples": 229,
+      "avg_all_logical_mhz": 3316.5
+    },
+    "13:00": {
+      "loaded_samples": 252,
+      "avg_all_logical_mhz": 3386.1
+    },
+    "13:30": {
+      "loaded_samples": 291,
+      "avg_all_logical_mhz": 3058.2
+    },
+    "14:00": {
+      "loaded_samples": 88,
+      "avg_all_logical_mhz": 2955.0
+    }
+  },
+  "cells": [
+    {
+      "dir": "runs/exp-xneighbor-m7formal_cpu_n0_r1",
+      "profile": "cpu",
+      "neighbor_count": 0,
+      "run": 1,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a26345-7be7-7b9c-b79d-b1c82d0124ab": {
+          "role": "victim",
+          "container_pid": "84238",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_cpu_n0_r2",
+      "profile": "cpu",
+      "neighbor_count": 0,
+      "run": 2,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a26348-fc1b-7bd9-b273-476a7a807894": {
+          "role": "victim",
+          "container_pid": "106452",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_cpu_n0_r3",
+      "profile": "cpu",
+      "neighbor_count": 0,
+      "run": 3,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a2634c-6b3b-73e7-bf55-e60bffae7069": {
+          "role": "victim",
+          "container_pid": "128186",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_cpu_n1_r1",
+      "profile": "cpu",
+      "neighbor_count": 1,
+      "run": 1,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a2634f-e391-768c-babc-4d7ce563d526": {
+          "role": "victim",
+          "container_pid": "150253",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        },
+        "01a2634f-e1a1-769d-8113-09f9f23c69d0": {
+          "role": "neighbor-00",
+          "container_pid": "150193",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_cpu_n1_r2",
+      "profile": "cpu",
+      "neighbor_count": 1,
+      "run": 2,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 1,
+      "pinning": {
+        "01a26358-721e-7a95-b4b7-e5fe512701c5": {
+          "role": "victim",
+          "container_pid": "272983",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        },
+        "01a26358-7039-79cf-bfc3-809418a4a9d2": {
+          "role": "neighbor-00",
+          "container_pid": "272918",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_cpu_n1_r3",
+      "profile": "cpu",
+      "neighbor_count": 1,
+      "run": 3,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a26360-d90a-71b3-9a1a-bac630bbabb7": {
+          "role": "victim",
+          "container_pid": "393748",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        },
+        "01a26360-d78f-78ab-adff-0a8c7a73f16e": {
+          "role": "neighbor-00",
+          "container_pid": "393689",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_cpu_n2_r1",
+      "profile": "cpu",
+      "neighbor_count": 2,
+      "run": 1,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 419,
+      "pinning": {
+        "01a26354-0ca0-76a0-98df-c447793d541c": {
+          "role": "neighbor-00",
+          "container_pid": "199937",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26354-0e82-7992-b5cc-9de54543229e": {
+          "role": "neighbor-01",
+          "container_pid": "199997",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a26354-101e-77d1-9b66-ba28f36ab2dd": {
+          "role": "victim",
+          "container_pid": "200248",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_cpu_n2_r2",
+      "profile": "cpu",
+      "neighbor_count": 2,
+      "run": 2,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 429,
+      "pinning": {
+        "01a2635c-72c1-78a5-938f-e19332142716": {
+          "role": "neighbor-00",
+          "container_pid": "320411",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a2635c-74ae-74d9-9087-d75f223e632c": {
+          "role": "neighbor-01",
+          "container_pid": "320467",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a2635c-76d2-795e-ad59-1afb2d5fef0d": {
+          "role": "victim",
+          "container_pid": "320729",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_cpu_n2_r3",
+      "profile": "cpu",
+      "neighbor_count": 2,
+      "run": 3,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 430,
+      "pinning": {
+        "01a26364-d988-7876-9820-da482d71673c": {
+          "role": "neighbor-00",
+          "container_pid": "441300",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26364-db7f-7442-ab24-a4690cb78761": {
+          "role": "neighbor-01",
+          "container_pid": "441361",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a26364-dda1-75f8-8166-0151f4c85fd0": {
+          "role": "victim",
+          "container_pid": "441620",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_fsync_n2_r1",
+      "profile": "fsync",
+      "neighbor_count": 2,
+      "run": 1,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a2638c-e91a-73bf-93e1-a582707c1e21": {
+          "role": "neighbor-00",
+          "container_pid": "1437603",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a2638c-eae2-7732-a439-5bafc2b14d85": {
+          "role": "neighbor-01",
+          "container_pid": "1437663",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a2638c-ecab-75e2-9d19-95eb306964d6": {
+          "role": "victim",
+          "container_pid": "1437928",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_fsync_n2_r2",
+      "profile": "fsync",
+      "neighbor_count": 2,
+      "run": 2,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a2639b-04e8-78fe-a25c-a17bd62eafb5": {
+          "role": "neighbor-00",
+          "container_pid": "1776316",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a2639b-06cf-74c7-8635-0b6221c48645": {
+          "role": "neighbor-01",
+          "container_pid": "1776375",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a2639b-0938-764a-9da8-4e50fd54beb9": {
+          "role": "victim",
+          "container_pid": "1776642",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_fsync_n2_r3",
+      "profile": "fsync",
+      "neighbor_count": 2,
+      "run": 3,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a263a9-8a7c-7b73-bbe0-a3cbb083c4a7": {
+          "role": "neighbor-00",
+          "container_pid": "2125083",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a263a9-8ccd-7613-9f80-db4e7b65ebfb": {
+          "role": "neighbor-01",
+          "container_pid": "2125145",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a263a9-8ec1-7adf-acd5-8a1bdf78cb68": {
+          "role": "victim",
+          "container_pid": "2125413",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_fsync_n4_r1",
+      "profile": "fsync",
+      "neighbor_count": 4,
+      "run": 1,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a26391-20e8-7c75-be65-6fd52048308b": {
+          "role": "neighbor-00",
+          "container_pid": "1510308",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26391-233d-76f7-89e3-b2555339a8d9": {
+          "role": "neighbor-01",
+          "container_pid": "1510371",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a26391-2530-782a-a0bb-5566a99f0bff": {
+          "role": "neighbor-02",
+          "container_pid": "1510638",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26391-2a3e-7ef7-928b-178985fa0748": {
+          "role": "victim",
+          "container_pid": "1511067",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        },
+        "01a26391-27a1-77f6-be24-6ec18674a7bc": {
+          "role": "neighbor-03",
+          "container_pid": "1510799",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_fsync_n4_r2",
+      "profile": "fsync",
+      "neighbor_count": 4,
+      "run": 2,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a2639f-2f58-7af0-bb2c-9fd12e3f0d32": {
+          "role": "neighbor-00",
+          "container_pid": "1847780",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a2639f-319a-77ba-9993-d36962233338": {
+          "role": "neighbor-01",
+          "container_pid": "1847846",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a2639f-33ec-7096-a49f-5b9d10179f14": {
+          "role": "neighbor-02",
+          "container_pid": "1848110",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a2639f-38c5-7306-bf8b-ed78ebe74ab5": {
+          "role": "victim",
+          "container_pid": "1848551",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        },
+        "01a2639f-363e-706a-aed7-fa42d28a51fb": {
+          "role": "neighbor-03",
+          "container_pid": "1848280",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_fsync_n4_r3",
+      "profile": "fsync",
+      "neighbor_count": 4,
+      "run": 3,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a263ad-8d99-7427-b927-5d71b589623c": {
+          "role": "neighbor-00",
+          "container_pid": "2193462",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a263ad-8f7b-7bff-93ba-40392be18322": {
+          "role": "neighbor-01",
+          "container_pid": "2193522",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a263ad-9160-7b36-b9e6-7197968e2dec": {
+          "role": "neighbor-02",
+          "container_pid": "2193793",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a263ad-93cf-7d93-a8fe-44f1fd854945": {
+          "role": "neighbor-03",
+          "container_pid": "2193856",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a263ad-9672-7dfe-872e-4c6b08d52974": {
+          "role": "victim",
+          "container_pid": "2194337",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_fsync_n5_r1",
+      "profile": "fsync",
+      "neighbor_count": 5,
+      "run": 1,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 18,
+      "pinning": {
+        "01a26395-d5b0-718b-8f87-0b11bd0656d4": {
+          "role": "neighbor-00",
+          "container_pid": "1629647",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26395-d78d-7f14-b470-1540594e559d": {
+          "role": "neighbor-01",
+          "container_pid": "1629709",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a26395-d977-728b-84f4-0e24c3b01a3c": {
+          "role": "neighbor-02",
+          "container_pid": "1629978",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26395-dbe9-71e7-9085-a06b57d89fe6": {
+          "role": "neighbor-03",
+          "container_pid": "1630038",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a26395-dea0-74f5-846f-39890927103d": {
+          "role": "neighbor-04",
+          "container_pid": "1630518",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26395-e134-7de6-8168-9f6d7d468182": {
+          "role": "victim",
+          "container_pid": "1631092",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_fsync_n5_r2",
+      "profile": "fsync",
+      "neighbor_count": 5,
+      "run": 2,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 15,
+      "pinning": {
+        "01a263a4-2119-7b60-8557-4dee8a0a8172": {
+          "role": "neighbor-00",
+          "container_pid": "1971421",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a263a4-2370-7648-b5a0-998c92f2dbbc": {
+          "role": "neighbor-01",
+          "container_pid": "1971484",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a263a4-25e4-70f4-a9e7-3fc9af4e71ef": {
+          "role": "neighbor-02",
+          "container_pid": "1971754",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a263a4-27d0-7bda-8e68-4d9c7f85a0b3": {
+          "role": "neighbor-03",
+          "container_pid": "1971879",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a263a4-2a72-7d34-820e-f91ef0e52078": {
+          "role": "neighbor-04",
+          "container_pid": "1972188",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a263a4-2d09-7935-aefc-924ad40536cf": {
+          "role": "victim",
+          "container_pid": "1972779",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_fsync_n5_r3",
+      "profile": "fsync",
+      "neighbor_count": 5,
+      "run": 3,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 8,
+      "pinning": {
+        "01a263b2-ccbe-792a-a166-394bc785a353": {
+          "role": "neighbor-00",
+          "container_pid": "2321764",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a263b2-cf21-707f-bb81-8d18b8d419ce": {
+          "role": "neighbor-01",
+          "container_pid": "2321825",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a263b2-d10b-78fb-9362-ce1dbaa0225d": {
+          "role": "neighbor-02",
+          "container_pid": "2322093",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a263b2-d378-72e9-b08c-1ba849625a35": {
+          "role": "neighbor-03",
+          "container_pid": "2322236",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a263b2-d60c-7cc9-b63e-0db0f82c9dfa": {
+          "role": "neighbor-04",
+          "container_pid": "2322526",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a263b2-d813-795b-8d96-cd8dd48ff24f": {
+          "role": "victim",
+          "container_pid": "2323110",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_memory_bandwidth_n2_r1",
+      "profile": "memory_bandwidth",
+      "neighbor_count": 2,
+      "run": 1,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a26369-525b-7b29-8a57-29db544971dd": {
+          "role": "neighbor-00",
+          "container_pid": "516139",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26369-540e-71ee-bbec-b14e1590c7ba": {
+          "role": "neighbor-01",
+          "container_pid": "516204",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a26369-563f-7eaf-978f-0572d58d3293": {
+          "role": "victim",
+          "container_pid": "516471",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_memory_bandwidth_n2_r2",
+      "profile": "memory_bandwidth",
+      "neighbor_count": 2,
+      "run": 2,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a26375-5819-722e-b10b-76f259c9d904": {
+          "role": "neighbor-00",
+          "container_pid": "827391",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26375-59cd-74e9-ad50-86550accddf9": {
+          "role": "neighbor-01",
+          "container_pid": "827450",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a26375-5c02-7744-b139-6b54963aa34a": {
+          "role": "victim",
+          "container_pid": "827716",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_memory_bandwidth_n2_r3",
+      "profile": "memory_bandwidth",
+      "neighbor_count": 2,
+      "run": 3,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a26381-1ff2-7a86-9865-b37b320706ef": {
+          "role": "neighbor-00",
+          "container_pid": "1133368",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26381-219f-769a-8f58-22bf607b942b": {
+          "role": "neighbor-01",
+          "container_pid": "1133428",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a26381-23c9-7f10-a479-c9ebd719697f": {
+          "role": "victim",
+          "container_pid": "1133697",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_memory_bandwidth_n4_r1",
+      "profile": "memory_bandwidth",
+      "neighbor_count": 4,
+      "run": 1,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a2636d-2694-738f-9a8f-6283b95704d6": {
+          "role": "neighbor-00",
+          "container_pid": "581744",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a2636d-284d-752b-9f56-cc9bbebd1556": {
+          "role": "neighbor-01",
+          "container_pid": "581806",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a2636d-29fd-78a9-8fba-d1018b72a3b0": {
+          "role": "neighbor-02",
+          "container_pid": "582040",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a2636d-2c39-75b2-a767-be45cc9f36a6": {
+          "role": "neighbor-03",
+          "container_pid": "582137",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a2636d-2e80-75a6-ac40-40b9d6875234": {
+          "role": "victim",
+          "container_pid": "582613",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_memory_bandwidth_n4_r2",
+      "profile": "memory_bandwidth",
+      "neighbor_count": 4,
+      "run": 2,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a26379-099d-7945-9ffe-55d4b891b19f": {
+          "role": "neighbor-00",
+          "container_pid": "890626",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26379-0bc2-71fa-b398-b3247fc621c8": {
+          "role": "neighbor-01",
+          "container_pid": "890688",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a26379-0def-7535-8733-6e857d9539fe": {
+          "role": "neighbor-02",
+          "container_pid": "890955",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26379-101e-7516-b175-05e7b0ccfc44": {
+          "role": "neighbor-03",
+          "container_pid": "891015",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a26379-11ee-7657-98ce-2aef4e6f1ac1": {
+          "role": "victim",
+          "container_pid": "891491",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_memory_bandwidth_n4_r3",
+      "profile": "memory_bandwidth",
+      "neighbor_count": 4,
+      "run": 3,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a26384-d293-7284-b86d-a88e12ef5b96": {
+          "role": "neighbor-00",
+          "container_pid": "1196795",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26384-d4c1-7771-8f19-971fea869bdf": {
+          "role": "neighbor-01",
+          "container_pid": "1196850",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a26384-d676-75d1-8fff-ddad700a2abf": {
+          "role": "neighbor-02",
+          "container_pid": "1197116",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26384-d8a7-765f-bcc9-f6f85df742db": {
+          "role": "neighbor-03",
+          "container_pid": "1197177",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a26384-daf2-772f-b4f9-a24020637e2c": {
+          "role": "victim",
+          "container_pid": "1197652",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_memory_bandwidth_n6_r1",
+      "profile": "memory_bandwidth",
+      "neighbor_count": 6,
+      "run": 1,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a26371-2bf4-75d2-9d52-2e0afd111025": {
+          "role": "neighbor-00",
+          "container_pid": "687966",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26371-2e26-74fe-9f60-cc943693ac71": {
+          "role": "neighbor-01",
+          "container_pid": "688027",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a26371-304e-7e4c-94c2-68685070f0d0": {
+          "role": "neighbor-02",
+          "container_pid": "688295",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26371-3275-7cb8-a002-dde239b3c59b": {
+          "role": "neighbor-03",
+          "container_pid": "688355",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a26371-34d1-7373-93d3-d034d72495fb": {
+          "role": "neighbor-04",
+          "container_pid": "688833",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26371-3688-7726-89df-462b709c373d": {
+          "role": "neighbor-05",
+          "container_pid": "688894",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a26371-38f4-7e7d-b68e-8032970d9180": {
+          "role": "victim",
+          "container_pid": "689594",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_memory_bandwidth_n6_r2",
+      "profile": "memory_bandwidth",
+      "neighbor_count": 6,
+      "run": 2,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a2637c-fca3-7d27-bb00-247423a65e3b": {
+          "role": "neighbor-00",
+          "container_pid": "994723",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a2637c-fec6-726e-b5e7-14b9588008fb": {
+          "role": "neighbor-01",
+          "container_pid": "994787",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a2637d-0078-7eaf-b1a1-5788a363d7a9": {
+          "role": "neighbor-02",
+          "container_pid": "995053",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a2637d-0226-744f-8330-1d8b5ac02327": {
+          "role": "neighbor-03",
+          "container_pid": "995116",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a2637d-045b-7232-928f-d66b250850d2": {
+          "role": "neighbor-04",
+          "container_pid": "995594",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a2637d-0696-7954-9221-f25afa48d2fb": {
+          "role": "neighbor-05",
+          "container_pid": "995659",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a2637d-08fc-74c0-a19c-08becfa13f31": {
+          "role": "victim",
+          "container_pid": "996358",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        }
+      }
+    },
+    {
+      "dir": "runs/exp-xneighbor-m7formal_memory_bandwidth_n6_r3",
+      "profile": "memory_bandwidth",
+      "neighbor_count": 6,
+      "run": 3,
+      "valid_tasks": 2,
+      "total_rows": 2,
+      "nr_throttled_delta": 0,
+      "pinning": {
+        "01a26388-c882-79ca-97c3-b23137f2a858": {
+          "role": "neighbor-00",
+          "container_pid": "1299823",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26388-caac-7eb4-9069-a9be29ffb663": {
+          "role": "neighbor-01",
+          "container_pid": "1299888",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a26388-cce6-7382-825f-681dfd58eaf0": {
+          "role": "neighbor-02",
+          "container_pid": "1300155",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26388-ce99-70b5-aee8-76b6cc648a08": {
+          "role": "neighbor-03",
+          "container_pid": "1300215",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        },
+        "01a26388-d0f6-7437-b89c-c09e58505782": {
+          "role": "neighbor-04",
+          "container_pid": "1300690",
+          "vcpus": "vcpu0=2,vcpu1=3,"
+        },
+        "01a26388-d59b-732b-9842-d5c51ee77124": {
+          "role": "victim",
+          "container_pid": "1301339",
+          "vcpus": "vcpu0=0,vcpu1=1,"
+        },
+        "01a26388-d332-7ab9-8d5d-acb72ca1df6e": {
+          "role": "neighbor-05",
+          "container_pid": "1300789",
+          "vcpus": "vcpu0=6,vcpu1=7,"
+        }
+      }
+    }
+  ]
+}
