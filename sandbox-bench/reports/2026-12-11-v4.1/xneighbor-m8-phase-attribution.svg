@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="760" viewBox="0 0 1080 760" font-family="sans-serif" font-size="12">
+<rect width="1080" height="760" fill="white"/>
+<text x="540.0" y="28" text-anchor="middle" font-size="17" font-weight="bold" fill="#2C3E50">单沙箱总耗时的资源维度拆解：CPU · 访存 · IO · 限流</text>
+<text x="540.0" y="48" text-anchor="middle" font-size="11.5" fill="#555">M7 绑核隔离 · WL-MIX v2 五阶段 · 0.2s 无侵入采样（vCPU stat + 分组 PMU + cgroup v2 + fdatasync 计时）· 每格 2 任务中位数</text>
+<text x="40" y="76" font-size="13" font-weight="bold" fill="#2C3E50">A. 总耗时按执行阶段拆解（互斥墙钟时间，上下同刻度）</text>
+<rect x="44" y="88" width="11" height="11" rx="2" fill="#3B7A9E"/>
+<text x="59" y="98" font-size="11" fill="#333">CPU 串行</text>
+<rect x="156" y="88" width="11" height="11" rx="2" fill="#8E44AD"/>
+<text x="171" y="98" font-size="11" fill="#333">访存</text>
+<rect x="268" y="88" width="11" height="11" rx="2" fill="#16A085"/>
+<text x="283" y="98" font-size="11" fill="#333">元数据 IO</text>
+<rect x="392" y="88" width="11" height="11" rx="2" fill="#27AE60"/>
+<text x="407" y="98" font-size="11" fill="#333">数据 IO</text>
+<rect x="504" y="88" width="11" height="11" rx="2" fill="#C0392B"/>
+<text x="519" y="98" font-size="11" fill="#333">刷盘</text>
+<line x1="230.0" y1="112" x2="230.0" y2="346" stroke="#f0f0f0"/>
+<text x="230.0" y="362" text-anchor="middle" font-size="10.5" fill="#777">0s</text>
+<line x1="330.0" y1="112" x2="330.0" y2="346" stroke="#f0f0f0"/>
+<text x="330.0" y="362" text-anchor="middle" font-size="10.5" fill="#777">20s</text>
+<line x1="430.0" y1="112" x2="430.0" y2="346" stroke="#f0f0f0"/>
+<text x="430.0" y="362" text-anchor="middle" font-size="10.5" fill="#777">40s</text>
+<line x1="530.0" y1="112" x2="530.0" y2="346" stroke="#f0f0f0"/>
+<text x="530.0" y="362" text-anchor="middle" font-size="10.5" fill="#777">60s</text>
+<line x1="630.0" y1="112" x2="630.0" y2="346" stroke="#f0f0f0"/>
+<text x="630.0" y="362" text-anchor="middle" font-size="10.5" fill="#777">80s</text>
+<line x1="730.0" y1="112" x2="730.0" y2="346" stroke="#f0f0f0"/>
+<text x="730.0" y="362" text-anchor="middle" font-size="10.5" fill="#777">100s</text>
+<text x="214" y="134" text-anchor="end" font-size="12.5" font-weight="bold" fill="#2C3E50">基线（0 扰邻）</text>
+<text x="214" y="151" text-anchor="end" font-size="10.5" fill="#666">受害者绑核 0/1，核 2/3 空闲</text>
+<rect x="230.0" y="118" width="196.8" height="34" fill="#3B7A9E" stroke="#fff" stroke-width="0.8"/>
+<text x="328.4" y="139" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="bold">CPU 串行 39.4s</text>
+<rect x="426.8" y="118" width="103.9" height="34" fill="#8E44AD" stroke="#fff" stroke-width="0.8"/>
+<text x="478.8" y="139" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="bold">访存 20.8s</text>
+<rect x="530.7" y="118" width="22.8" height="34" fill="#16A085" stroke="#fff" stroke-width="0.8"/>
+<rect x="553.6" y="118" width="6.6" height="34" fill="#27AE60" stroke="#fff" stroke-width="0.8"/>
+<rect x="560.2" y="118" width="8.8" height="34" fill="#C0392B" stroke="#fff" stroke-width="0.8"/>
+<text x="578.9989596605301" y="132" font-size="12" font-weight="bold" fill="#2C3E50">总耗时 67.8s</text>
+<text x="578.9989596605301" y="148" font-size="10" fill="#555">元数据 IO 4.6s · 数据 IO 1.3s · 刷盘 1.8s</text>
+<text x="214" y="212" text-anchor="end" font-size="12.5" font-weight="bold" fill="#2C3E50">CPU 扰邻 ×2</text>
+<text x="214" y="229" text-anchor="end" font-size="10.5" fill="#666">2 个 SHA-256 邻居绑核 2/3</text>
+<rect x="230.0" y="196" width="243.4" height="34" fill="#3B7A9E" stroke="#fff" stroke-width="0.8"/>
+<text x="351.7" y="217" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="bold">CPU 串行 48.7s</text>
+<rect x="473.4" y="196" width="107.8" height="34" fill="#8E44AD" stroke="#fff" stroke-width="0.8"/>
+<text x="527.3" y="217" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="bold">访存 21.6s</text>
+<rect x="581.1" y="196" width="39.9" height="34" fill="#16A085" stroke="#fff" stroke-width="0.8"/>
+<rect x="621.1" y="196" width="11.2" height="34" fill="#27AE60" stroke="#fff" stroke-width="0.8"/>
+<rect x="632.2" y="196" width="17.6" height="34" fill="#C0392B" stroke="#fff" stroke-width="0.8"/>
+<text x="659.8973572254181" y="210" font-size="12" font-weight="bold" fill="#2C3E50">总耗时 84.0s（+23.9%）</text>
+<text x="659.8973572254181" y="226" font-size="10" fill="#555">元数据 IO 8.0s · 数据 IO 2.2s · 刷盘 3.5s</text>
+<text x="214" y="290" text-anchor="end" font-size="12.5" font-weight="bold" fill="#2C3E50">fsync 扰邻 ×5</text>
+<text x="214" y="307" text-anchor="end" font-size="10.5" fill="#666">5 个刷盘邻居绑核 2/3</text>
+<rect x="230.0" y="274" width="317.0" height="34" fill="#3B7A9E" stroke="#fff" stroke-width="0.8"/>
+<text x="388.5" y="295" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="bold">CPU 串行 63.4s</text>
+<rect x="547.0" y="274" width="125.1" height="34" fill="#8E44AD" stroke="#fff" stroke-width="0.8"/>
+<text x="609.5" y="295" text-anchor="middle" fill="#fff" font-size="11.5" font-weight="bold">访存 25.0s</text>
+<rect x="672.1" y="274" width="24.8" height="34" fill="#16A085" stroke="#fff" stroke-width="0.8"/>
+<rect x="696.9" y="274" width="18.9" height="34" fill="#27AE60" stroke="#fff" stroke-width="0.8"/>
+<rect x="715.7" y="274" width="18.9" height="34" fill="#C0392B" stroke="#fff" stroke-width="0.8"/>
+<text x="744.6508246660233" y="288" font-size="12" font-weight="bold" fill="#2C3E50">总耗时 100.9s（+48.9%）</text>
+<text x="744.6508246660233" y="304" font-size="10" fill="#555">元数据 IO 5.0s · 数据 IO 3.8s · 刷盘 3.8s</text>
+<line x1="40" y1="382" x2="1040" y2="382" stroke="#ddd"/>
+<text x="40" y="404" font-size="13" font-weight="bold" fill="#2C3E50">B. 同一笔总耗时按资源瓶颈拆解（互斥墙钟去向，与 A 同刻度）</text>
+<rect x="44" y="416" width="11" height="11" rx="2" fill="#3B7A9E"/>
+<text x="59" y="426" font-size="11" fill="#333">核心内执行与其他</text>
+<rect x="239" y="416" width="11" height="11" rx="2" fill="#8E44AD"/>
+<text x="254" y="426" font-size="11" fill="#333">等内存停顿 (PMU)</text>
+<rect x="434" y="416" width="11" height="11" rx="2" fill="#C0392B"/>
+<text x="449" y="426" font-size="11" fill="#333">等刷盘 (fdatasync)</text>
+<rect x="629" y="416" width="11" height="11" rx="2" fill="#E67E22"/>
+<text x="644" y="426" font-size="11" fill="#333">cgroup 限流</text>
+<line x1="230.0" y1="436" x2="230.0" y2="650" stroke="#f0f0f0"/>
+<text x="230.0" y="666" text-anchor="middle" font-size="10.5" fill="#777">0s</text>
+<line x1="330.0" y1="436" x2="330.0" y2="650" stroke="#f0f0f0"/>
+<text x="330.0" y="666" text-anchor="middle" font-size="10.5" fill="#777">20s</text>
+<line x1="430.0" y1="436" x2="430.0" y2="650" stroke="#f0f0f0"/>
+<text x="430.0" y="666" text-anchor="middle" font-size="10.5" fill="#777">40s</text>
+<line x1="530.0" y1="436" x2="530.0" y2="650" stroke="#f0f0f0"/>
+<text x="530.0" y="666" text-anchor="middle" font-size="10.5" fill="#777">60s</text>
+<line x1="630.0" y1="436" x2="630.0" y2="650" stroke="#f0f0f0"/>
+<text x="630.0" y="666" text-anchor="middle" font-size="10.5" fill="#777">80s</text>
+<line x1="730.0" y1="436" x2="730.0" y2="650" stroke="#f0f0f0"/>
+<text x="730.0" y="666" text-anchor="middle" font-size="10.5" fill="#777">100s</text>
+<text x="214" y="457" text-anchor="end" font-size="12.5" font-weight="bold" fill="#2C3E50">基线（0 扰邻）</text>
+<text x="214" y="474" text-anchor="end" font-size="10.5" fill="#666">合计 67.8s</text>
+<rect x="230.0" y="442" width="242.5" height="34" fill="#3B7A9E"/>
+<text x="351.3" y="457" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">48.5s</text>
+<text x="351.3" y="470" text-anchor="middle" fill="#fff" font-size="10">71.5%</text>
+<rect x="472.5" y="442" width="89.4" height="34" fill="#8E44AD"/>
+<text x="517.2" y="457" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">17.9s</text>
+<text x="517.2" y="470" text-anchor="middle" fill="#fff" font-size="10">26.4%</text>
+<rect x="561.9" y="442" width="7.1" height="34" fill="#C0392B"/>
+<text x="230" y="490" font-size="10" fill="#555">等刷盘 (fdatasync) 1.41s</text>
+<text x="580.9989596605301" y="453" font-size="10.5" fill="#333">CPU阶段: IPC 3.32 · 等内存 6.3%</text>
+<text x="580.9989596605301" y="468" font-size="10.5" fill="#333">访存阶段: IPC 0.88 · 等内存 66.6%</text>
+<text x="580.9989596605301" y="483" font-size="10.5" fill="#555">vCPU 等效频率 3.45 GHz · 限流 0.00s</text>
+<text x="214" y="531" text-anchor="end" font-size="12.5" font-weight="bold" fill="#2C3E50">CPU 扰邻 ×2</text>
+<text x="214" y="548" text-anchor="end" font-size="10.5" fill="#666">合计 84.0s</text>
+<rect x="230.0" y="516" width="284.2" height="34" fill="#3B7A9E"/>
+<text x="372.1" y="531" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">56.8s</text>
+<text x="372.1" y="544" text-anchor="middle" fill="#fff" font-size="10">67.7%</text>
+<rect x="514.2" y="516" width="103.3" height="34" fill="#8E44AD"/>
+<text x="565.9" y="531" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">20.7s</text>
+<text x="565.9" y="544" text-anchor="middle" fill="#fff" font-size="10">24.6%</text>
+<rect x="617.5" y="516" width="15.6" height="34" fill="#C0392B"/>
+<rect x="633.1" y="516" width="16.8" height="34" fill="#E67E22"/>
+<text x="230" y="564" font-size="10" fill="#555">等刷盘 (fdatasync) 3.12s · cgroup 限流 3.36s</text>
+<text x="661.8973572254181" y="527" font-size="10.5" fill="#333">CPU阶段: IPC 3.15 · 等内存 7.7%</text>
+<text x="661.8973572254181" y="542" font-size="10.5" fill="#333">访存阶段: IPC 0.88 · 等内存 66.9%</text>
+<text x="661.8973572254181" y="557" font-size="10.5" fill="#555">vCPU 等效频率 3.02 GHz · 限流 3.36s</text>
+<text x="214" y="605" text-anchor="end" font-size="12.5" font-weight="bold" fill="#2C3E50">fsync 扰邻 ×5</text>
+<text x="214" y="622" text-anchor="end" font-size="10.5" fill="#666">合计 100.9s</text>
+<rect x="230.0" y="590" width="347.9" height="34" fill="#3B7A9E"/>
+<text x="404.0" y="605" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">69.6s</text>
+<text x="404.0" y="618" text-anchor="middle" fill="#fff" font-size="10">68.9%</text>
+<rect x="577.9" y="590" width="139.9" height="34" fill="#8E44AD"/>
+<text x="647.9" y="605" text-anchor="middle" fill="#fff" font-size="11" font-weight="bold">28.0s</text>
+<text x="647.9" y="618" text-anchor="middle" fill="#fff" font-size="10">27.7%</text>
+<rect x="717.8" y="590" width="16.7" height="34" fill="#C0392B"/>
+<rect x="734.5" y="590" width="0.1" height="34" fill="#E67E22"/>
+<text x="230" y="638" font-size="10" fill="#555">等刷盘 (fdatasync) 3.34s · cgroup 限流 0.02s</text>
+<text x="746.6508246660233" y="601" font-size="10.5" fill="#333">CPU阶段: IPC 2.68 · 等内存 12.2%</text>
+<text x="746.6508246660233" y="616" font-size="10.5" fill="#333">访存阶段: IPC 0.72 · 等内存 70.5%</text>
+<text x="746.6508246660233" y="631" font-size="10.5" fill="#555">vCPU 等效频率 2.85 GHz · 限流 0.02s</text>
+<text x="40" y="746" font-size="10.5" fill="#666">注：等内存停顿 = 活跃 vCPU 墙钟时间 × PMU CYCLE_ACTIVITY.STALLS_MEM_ANY / CPU_CYCLES（含 L3 miss 与 DRAM 等待）；等刷盘为 guest 内 fdatasync 精确计时。</text>
+</svg>

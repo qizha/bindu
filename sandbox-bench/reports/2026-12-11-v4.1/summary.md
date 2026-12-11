@@ -87,7 +87,32 @@
 3. **放宽 cgroup CPU 配额反而有害**：5 邻居下将 `ks-site` 从 6 逻辑核放宽到 8 逻辑核后，`nr_throttled` 从 1024 降为 **0**，但受害者 P50 反而从 92.10s 恶化到 **98.64s**（+6.5s）。原因是 6 核总闸在绑核后实际充当了对施害者的“总功率限制器”；一旦撤掉限流，10 个施害线程在核 2、3 上以 100% 占空比运行，把共享 L3、内存带宽和 CPU 封装功耗榨干，受害者反受“池鱼之殃”。因此“cgroup CPU 给太少就多分几个”在本平台不仅无效，还会放大跨维度伤害。
 4. **内存容量边界**：`ks-site` 内存硬上限 12GiB（宿主机共 15GiB），每沙箱声明 2GiB，故最多容纳 5 个邻居；若需更多邻居，需改用 1GiB 小规格模板或扩容宿主机内存。
 
-## 三、M6 稳态保活结果（未绑核基线，备查）
+## 三、M8 单沙箱总耗时的资源维度分解（绑核 + PMU 归因）
+
+![M8 阶段与资源分解](xneighbor-m8-phase-attribution.svg)
+
+在 M7 绑核基础上，用 `deploy/ks-site/m8_resource_sampler.py` 从容器侧以 0.2s 间隔无侵入采集受害者两个 vCPU 线程的 `/proc/<tid>/stat`、分组 PMU（`CPU_CYCLES` / `INSTRUCTIONS` / `CYCLE_ACTIVITY.STALLS_TOTAL` / `CYCLE_ACTIVITY.STALLS_MEM_ANY`）、cgroup v2 `cpu.stat` / `io.stat` 与宿主 PSI，并按 `workload.phase_duration_ms` 的毫秒级时间戳将采样增量切分至五个串行阶段（每格 1 独立 run × 2 计分任务取中位数，验证性实验）：
+
+| 阶段 / 资源指标 | 基线 n=0 | CPU 邻居 ×2 | fsync 邻居 ×5 |
+|---|---:|---:|---:|
+| **单沙箱总耗时 TEL（中位）** | **67.80s** | **83.98s（+23.9%）** | **100.93s（+48.9%）** |
+| CPU 串行 `cpu_serial` | 39.37s（IPC 3.32，3.59GHz，等内存 6.3%） | 48.68s（IPC 3.15，3.08GHz，等内存 7.7%） | 63.40s（IPC 2.68，2.84GHz，等内存 12.2%） |
+| 访存 `memory` | 20.78s（IPC 0.88，等内存 66.6%） | 21.55s（IPC 0.88，等内存 66.9%） | 25.01s（IPC 0.72，等内存 70.5%） |
+| 元数据 IO `metadata_io` | 4.57s | 7.98s | 4.96s |
+| 数据 IO `data_io` | 1.32s | 2.24s | 3.77s |
+| 持久化 `persistence`（含纯 fdatasync） | 1.76s（1.41s） | 3.53s（3.12s） | 3.78s（3.34s） |
+| **等内存停顿墙钟（PMU 折算）** | **17.88s（26.4%）** | **20.65s（24.6%）** | **27.98s（27.7%）** |
+| 纯刷盘阻塞 `fdatasync` | 1.41s（2.1%） | 3.12s（3.7%） | 3.34s（3.3%） |
+| 容器级 cgroup 限流时长 | 0.00s（0 次） | 3.36s（445 次） | 0.02s（9 次） |
+| 容器级窗口写盘量 `io_wbytes` | 454.4 MB | 452.1 MB | 8160.5 MB |
+
+**关键发现：**
+1. **基线下近三成时间在等内存**：67.80s 中有 17.88s（26.4%）是活跃 vCPU 因 L3 miss / DRAM 等待而停滞；单看访存阶段，66.6% 的 CPU 周期在等内存（IPC 从 CPU 阶段的 3.32 跌至 0.88），而 `cpu_serial` 93.7% 的周期都在核心内有效执行。
+2. **CPU 邻居拖慢受害者的主因是“全核降频 + 容器配额限流”，而非访存争抢**：2 个 CPU 邻居（绑在物理核 2、3）让 i7-1165G7 四个物理核全部满载，受害者 vCPU 等效频率从 3.59GHz 降至 3.08GHz（-14.2%），但 IPC（3.32→3.15）与等内存占比（6.3%→7.7%）几乎不变；同时容器 6 核总配额触发 3.36s 限流。访存阶段耗时几乎不变（20.78s→21.55s）。
+3. **fsync 邻居是“降频 + L3/内存总线污染 + 刷盘排队”三重打击**：5 个 fsync 邻居几乎不触发 CPU 限流（0.02s），但让 `cpu_serial` 暴涨 61%（39.37s→63.40s）——等效频率再降至 2.84GHz（-21%），且等内存占比近乎翻倍（6.3%→12.2%，停滞秒数 2.62s→7.87s）；纯 `fdatasync` 等待也从 1.41s 升至 3.34s。
+4. **口径说明**：vCPU 执行时间、IPC、等效频率、PMU 停滞与 `fdatasync` 均为受害者沙箱专属指标；cgroup 限流与 `io_wbytes` 为 `ks-site` 容器级指标（含同容器邻居与守护进程）。宿主机 `perf_event_paranoid=4` 下普通用户无法打开 PMU，本实验通过全权能容器 `ks-site` 内的 `perf_event_open` 完成采集。
+
+## 四、M6 稳态保活结果（未绑核基线，备查）
 
 ![M6 TEL](xneighbor-m6-tel.svg)
 
@@ -95,15 +120,16 @@
 
 详细根因（M5 一次性 CLI 导致邻居 goroutine 提前退出，修复提交 `3ef5501`）与 M4/M5/M6 完整分析见 `../2026-12-11-v3/summary.md`，本目录已完整继承全部 CSV 与 SVG 图表。
 
-## 四、历史数据归档（M4 与 v2-M5 原图保留备查）
+## 五、历史数据归档（M4 与 v2-M5 原图保留备查）
 
 - **M5 v2 历史图（瞬时施压口径）**：`xneighbor-tel.svg` / `xneighbor-harm.svg`
 - **M4 EXP-CORE**：![core](tel-core.svg)
 - **M4 EXP-DENSITY**：![density](tel-density.svg)
 - **M4 EXP-NEIGHBOR**：![neighbor](tel-neighbor.svg)
 
-## 五、复现与偏差说明
+## 六、复现与偏差说明
 
 1. **复现脚本**：`deploy/ks-site/m7_pin_watcher.py`（容器内 PID 绑核守护）+ `deploy/ks-site/exp-xneighbor-m7-formal.sh`（单格驱动 + 45s 冷却 + 限流采集），基础配置继承 `deploy/ks-site/exp-xneighbor-m6-formal.yaml`。
 2. **小样本说明**：M7 每格 n=6（3 独立 run × 2 任务），27 格共 81 个计分任务全部有效（`valid=True`），无失败重试、无数据删改。
 3. **绑核外推边界**：本机为 4 物理核笔记本（无 L3 CAT/MBA），绑核结果证明“消除 CPU 核间争抢”的收益；在更多物理核、支持 L3/MBA 隔离的服务器上，内存带宽残留伤害有望进一步收敛。
+4. **M8 归因复现**：先编译 `/tmp/sb-m8`（含 `internal/collect` 新增 PSI `some/full total` 与 `/proc/stat` user/system/iowait 字段），再执行 `SB_BIN=/tmp/sb-m8 bash deploy/ks-site/exp-xneighbor-m8-attribution.sh`（单格约 4~5 分钟，格间 45s 冷却，留存 `m7_pinning.log` / `m7_throttle.json` / `m8_samples.jsonl`）；随后运行 `analyze_m8_attribution.py` 与 `gen-m8-attribution-chart.py` 生成 `xneighbor-m8-attribution.json`、`xneighbor-m8-phase-attribution.csv` 与 `xneighbor-m8-phase-attribution.svg`。
