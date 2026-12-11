@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="320" font-family="sans-serif" font-size="10">
+<rect width="440" height="320" fill="white"/>
+<text x="220.0" y="16" text-anchor="middle" font-size="13" font-weight="bold">EXP-NEIGHBOR TEL by pressure level</text>
+<line x1="50" y1="270.0" x2="420" y2="270.0" stroke="#ddd"/>
+<text x="46" y="273.0" text-anchor="end">59.4</text>
+<line x1="50" y1="222.0" x2="420" y2="222.0" stroke="#ddd"/>
+<text x="46" y="225.0" text-anchor="end">67.6</text>
+<line x1="50" y1="174.0" x2="420" y2="174.0" stroke="#ddd"/>
+<text x="46" y="177.0" text-anchor="end">75.7</text>
+<line x1="50" y1="126.0" x2="420" y2="126.0" stroke="#ddd"/>
+<text x="46" y="129.0" text-anchor="end">83.9</text>
+<line x1="50" y1="78.0" x2="420" y2="78.0" stroke="#ddd"/>
+<text x="46" y="81.0" text-anchor="end">92.0</text>
+<line x1="50" y1="30.0" x2="420" y2="30.0" stroke="#ddd"/>
+<text x="46" y="33.0" text-anchor="end">100.2</text>
+<line x1="103.8" y1="64.9" x2="103.8" y2="140.6" stroke="#4C7FB0"/>
+<line x1="77.5" y1="64.9" x2="130.0" y2="64.9" stroke="#4C7FB0"/>
+<line x1="77.5" y1="140.6" x2="130.0" y2="140.6" stroke="#4C7FB0"/>
+<rect x="77.5" y="95.7" width="52.5" height="29.9" fill="#4C7FB0" fill-opacity="0.6"/>
+<line x1="77.5" y1="116.3" x2="130.0" y2="116.3" stroke="#C0392B" stroke-width="2"/>
+<text x="103.8" y="280" text-anchor="middle">L0</text>
+<text x="103.8" y="292" text-anchor="middle" fill="#888">n=20</text>
+<line x1="191.2" y1="72.2" x2="191.2" y2="166.8" stroke="#4C7FB0"/>
+<line x1="165.0" y1="72.2" x2="217.5" y2="72.2" stroke="#4C7FB0"/>
+<line x1="165.0" y1="166.8" x2="217.5" y2="166.8" stroke="#4C7FB0"/>
+<rect x="165.0" y="107.7" width="52.5" height="23.6" fill="#4C7FB0" fill-opacity="0.6"/>
+<line x1="165.0" y1="121.0" x2="217.5" y2="121.0" stroke="#C0392B" stroke-width="2"/>
+<text x="191.2" y="280" text-anchor="middle">L1</text>
+<text x="191.2" y="292" text-anchor="middle" fill="#888">n=120</text>
+<line x1="278.8" y1="73.6" x2="278.8" y2="171.2" stroke="#4C7FB0"/>
+<line x1="252.5" y1="73.6" x2="305.0" y2="73.6" stroke="#4C7FB0"/>
+<line x1="252.5" y1="171.2" x2="305.0" y2="171.2" stroke="#4C7FB0"/>
+<rect x="252.5" y="106.2" width="52.5" height="26.0" fill="#4C7FB0" fill-opacity="0.6"/>
+<line x1="252.5" y1="121.0" x2="305.0" y2="121.0" stroke="#C0392B" stroke-width="2"/>
+<text x="278.8" y="280" text-anchor="middle">L2</text>
+<text x="278.8" y="292" text-anchor="middle" fill="#888">n=120</text>
+<line x1="366.2" y1="73.4" x2="366.2" y2="153.8" stroke="#4C7FB0"/>
+<line x1="340.0" y1="73.4" x2="392.5" y2="73.4" stroke="#4C7FB0"/>
+<line x1="340.0" y1="153.8" x2="392.5" y2="153.8" stroke="#4C7FB0"/>
+<rect x="340.0" y="104.8" width="52.5" height="21.0" fill="#4C7FB0" fill-opacity="0.6"/>
+<line x1="340.0" y1="116.7" x2="392.5" y2="116.7" stroke="#C0392B" stroke-width="2"/>
+<text x="366.2" y="280" text-anchor="middle">L3</text>
+<text x="366.2" y="292" text-anchor="middle" fill="#888">n=120</text>
+<text x="20" y="312">TEL (s), 红线=中位数</text></svg>
