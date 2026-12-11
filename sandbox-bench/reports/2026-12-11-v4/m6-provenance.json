@@ -1,0 +1,209 @@
+{
+  "generated_at": "2026-12-11 11:00",
+  "agent_fix_commit": "3ef5501a56ffb2d7be243af0d3ebfb023d37465c",
+  "template": "sb-bench-2c2048m (sandbox-bench-base:v12)",
+  "baseline": {
+    "n": 6,
+    "p50_s": 62.779336,
+    "p95_s": 67.36298375
+  },
+  "cells": [
+    {
+      "dir": "runs/exp-xneighbor-m6formal_cpu_n0_r1",
+      "profile": "cpu",
+      "neighbor_count": 0,
+      "run": 1,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_cpu_n0_r2",
+      "profile": "cpu",
+      "neighbor_count": 0,
+      "run": 2,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_cpu_n0_r3",
+      "profile": "cpu",
+      "neighbor_count": 0,
+      "run": 3,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_cpu_n1_r1",
+      "profile": "cpu",
+      "neighbor_count": 1,
+      "run": 1,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_cpu_n1_r2",
+      "profile": "cpu",
+      "neighbor_count": 1,
+      "run": 2,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_cpu_n1_r3",
+      "profile": "cpu",
+      "neighbor_count": 1,
+      "run": 3,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_cpu_n2_r1",
+      "profile": "cpu",
+      "neighbor_count": 2,
+      "run": 1,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_cpu_n2_r2",
+      "profile": "cpu",
+      "neighbor_count": 2,
+      "run": 2,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_cpu_n2_r3",
+      "profile": "cpu",
+      "neighbor_count": 2,
+      "run": 3,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_fsync_n4_r1",
+      "profile": "fsync",
+      "neighbor_count": 4,
+      "run": 1,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_fsync_n4_r2",
+      "profile": "fsync",
+      "neighbor_count": 4,
+      "run": 2,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_fsync_n4_r3",
+      "profile": "fsync",
+      "neighbor_count": 4,
+      "run": 3,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_fsync_n5_r1",
+      "profile": "fsync",
+      "neighbor_count": 5,
+      "run": 1,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_fsync_n5_r2",
+      "profile": "fsync",
+      "neighbor_count": 5,
+      "run": 2,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_fsync_n5_r3",
+      "profile": "fsync",
+      "neighbor_count": 5,
+      "run": 3,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_fsync_n6_r1",
+      "profile": "fsync",
+      "neighbor_count": 6,
+      "run": 1,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_fsync_n6_r2",
+      "profile": "fsync",
+      "neighbor_count": 6,
+      "run": 2,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_fsync_n6_r3",
+      "profile": "fsync",
+      "neighbor_count": 6,
+      "run": 3,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_memory_bandwidth_n6_r1",
+      "profile": "memory_bandwidth",
+      "neighbor_count": 6,
+      "run": 1,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_memory_bandwidth_n6_r2",
+      "profile": "memory_bandwidth",
+      "neighbor_count": 6,
+      "run": 2,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_memory_bandwidth_n6_r3",
+      "profile": "memory_bandwidth",
+      "neighbor_count": 6,
+      "run": 3,
+      "valid_tasks": 2,
+      "failed_tasks": 0
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_memory_bandwidth_n8_r1",
+      "profile": "memory_bandwidth",
+      "neighbor_count": 8,
+      "run": 1,
+      "valid_tasks": 0,
+      "failed_tasks": 1
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_memory_bandwidth_n8_r2",
+      "profile": "memory_bandwidth",
+      "neighbor_count": 8,
+      "run": 2,
+      "valid_tasks": 0,
+      "failed_tasks": 1
+    },
+    {
+      "dir": "runs/exp-xneighbor-m6formal_memory_bandwidth_n8_r3",
+      "profile": "memory_bandwidth",
+      "neighbor_count": 8,
+      "run": 3,
+      "valid_tasks": 0,
+      "failed_tasks": 1
+    }
+  ],
+  "memory_bandwidth_n8_platform_errors": 3,
+  "recon_memory_bandwidth_n4_tels_s": [
+    77.35399000000001,
+    66.31504
+  ]
+}

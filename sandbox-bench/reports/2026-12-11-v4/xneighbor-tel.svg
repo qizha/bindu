@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="360" font-family="sans-serif" font-size="12">
+<rect width="760" height="360" fill="white"/>
+<text x="380.0" y="20" text-anchor="middle" font-size="15" font-weight="bold">M5 跨沙箱争抢：受害者耗时随邻居沙箱数变化（实线=P50 典型值，虚线=P95 最慢5%）</text>
+<line x1="60" y1="305.0" x2="630" y2="305.0" stroke="#eee"/>
+<text x="54" y="309.0" text-anchor="end">61.2s</text>
+<line x1="60" y1="250.0" x2="630" y2="250.0" stroke="#eee"/>
+<text x="54" y="254.0" text-anchor="end">65.0s</text>
+<line x1="60" y1="195.0" x2="630" y2="195.0" stroke="#eee"/>
+<text x="54" y="199.0" text-anchor="end">68.8s</text>
+<line x1="60" y1="140.0" x2="630" y2="140.0" stroke="#eee"/>
+<text x="54" y="144.0" text-anchor="end">72.6s</text>
+<line x1="60" y1="85.0" x2="630" y2="85.0" stroke="#eee"/>
+<text x="54" y="89.0" text-anchor="end">76.4s</text>
+<line x1="60" y1="30.0" x2="630" y2="30.0" stroke="#eee"/>
+<text x="54" y="34.0" text-anchor="end">80.2s</text>
+<text x="60.0" y="327" text-anchor="middle">0 个邻居 (2 vCPU)</text>
+<text x="250.0" y="327" text-anchor="middle">1 个邻居 (4 vCPU)</text>
+<text x="440.0" y="327" text-anchor="middle">2 个邻居 (6 vCPU)</text>
+<text x="630.0" y="327" text-anchor="middle">3 个邻居 (8 vCPU)</text>
+<text x="345.0" y="352" text-anchor="middle">同机邻居沙箱数量（受害者固定 2 vCPU / 2GiB）</text>
+<path d="M250.0,265.7 L440.0,267.6 L630.0,250.1" fill="none" stroke="#C0392B" stroke-width="2.2"/>
+<circle cx="250.0" cy="265.7" r="3.5" fill="#C0392B"/>
+<circle cx="440.0" cy="267.6" r="3.5" fill="#C0392B"/>
+<circle cx="630.0" cy="250.1" r="3.5" fill="#C0392B"/>
+<path d="M250.0,185.5 L440.0,204.1 L630.0,179.4" fill="none" stroke="#C0392B" stroke-width="2.2" stroke-dasharray="5,4"/>
+<circle cx="250.0" cy="185.5" r="3.5" fill="#C0392B"/>
+<circle cx="440.0" cy="204.1" r="3.5" fill="#C0392B"/>
+<circle cx="630.0" cy="179.4" r="3.5" fill="#C0392B"/>
+<path d="M250.0,258.0 L440.0,264.6 L630.0,210.0" fill="none" stroke="#4C7FB0" stroke-width="2.2"/>
+<circle cx="250.0" cy="258.0" r="3.5" fill="#4C7FB0"/>
+<circle cx="440.0" cy="264.6" r="3.5" fill="#4C7FB0"/>
+<circle cx="630.0" cy="210.0" r="3.5" fill="#4C7FB0"/>
+<path d="M250.0,167.1 L440.0,184.5 L630.0,116.9" fill="none" stroke="#4C7FB0" stroke-width="2.2" stroke-dasharray="5,4"/>
+<circle cx="250.0" cy="167.1" r="3.5" fill="#4C7FB0"/>
+<circle cx="440.0" cy="184.5" r="3.5" fill="#4C7FB0"/>
+<circle cx="630.0" cy="116.9" r="3.5" fill="#4C7FB0"/>
+<path d="M250.0,255.9 L440.0,263.4 L630.0,258.3" fill="none" stroke="#7FB069" stroke-width="2.2"/>
+<circle cx="250.0" cy="255.9" r="3.5" fill="#7FB069"/>
+<circle cx="440.0" cy="263.4" r="3.5" fill="#7FB069"/>
+<circle cx="630.0" cy="258.3" r="3.5" fill="#7FB069"/>
+<path d="M250.0,197.0 L440.0,207.9 L630.0,193.3" fill="none" stroke="#7FB069" stroke-width="2.2" stroke-dasharray="5,4"/>
+<circle cx="250.0" cy="197.0" r="3.5" fill="#7FB069"/>
+<circle cx="440.0" cy="207.9" r="3.5" fill="#7FB069"/>
+<circle cx="630.0" cy="193.3" r="3.5" fill="#7FB069"/>
+<line x1="72" y1="44" x2="96" y2="44" stroke="#C0392B" stroke-width="3"/>
+<text x="101" y="48" fill="#333">CPU 打满</text>
+<line x1="72" y1="64" x2="96" y2="64" stroke="#4C7FB0" stroke-width="3"/>
+<text x="101" y="68" fill="#333">内存带宽</text>
+<line x1="72" y1="84" x2="96" y2="84" stroke="#7FB069" stroke-width="3"/>
+<text x="101" y="88" fill="#333">fsync 刷盘</text>
+</svg>

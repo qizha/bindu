@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" font-family="sans-serif" font-size="12">
+<rect width="800" height="320" fill="white"/>
+<text x="400.0" y="21" text-anchor="middle" font-size="15" font-weight="bold">M7 绑核后 ks-site 容器 cgroup CPU 限流次数（每格 3 轮合计，cpu.stat nr_throttled 增量）</text>
+<line x1="56" y1="252.0" x2="744" y2="252.0" stroke="#999"/>
+<text x="50" y="256.0" text-anchor="end">0</text>
+<line x1="56" y1="208.0" x2="744" y2="208.0" stroke="#eee"/>
+<text x="50" y="212.0" text-anchor="end">300</text>
+<line x1="56" y1="164.0" x2="744" y2="164.0" stroke="#eee"/>
+<text x="50" y="168.0" text-anchor="end">600</text>
+<line x1="56" y1="120.0" x2="744" y2="120.0" stroke="#eee"/>
+<text x="50" y="124.0" text-anchor="end">900</text>
+<line x1="56" y1="76.0" x2="744" y2="76.0" stroke="#eee"/>
+<text x="50" y="80.0" text-anchor="end">1200</text>
+<line x1="56" y1="32.0" x2="744" y2="32.0" stroke="#eee"/>
+<text x="50" y="36.0" text-anchor="end">1500</text>
+<rect x="89.2" y="251.9" width="42.9" height="1.5" fill="#C0392B" fill-opacity="0.9"/>
+<text x="110.6" y="246.9" text-anchor="middle" font-size="11" font-weight="bold">1</text>
+<text x="110.6" y="271" text-anchor="middle" font-size="11">CPU 打满 n=1</text>
+<rect x="171.7" y="64.6" width="42.9" height="187.4" fill="#C0392B" fill-opacity="0.9"/>
+<text x="193.1" y="59.6" text-anchor="middle" font-size="11" font-weight="bold">1278</text>
+<text x="193.1" y="271" text-anchor="middle" font-size="11">CPU 打满 n=2</text>
+<rect x="254.2" y="252.0" width="42.9" height="1.5" fill="#D68910" fill-opacity="0.9"/>
+<text x="275.6" y="247.0" text-anchor="middle" font-size="11" font-weight="bold">0</text>
+<text x="275.6" y="271" text-anchor="middle" font-size="11">fsync 刷盘 n=2</text>
+<rect x="336.6" y="252.0" width="42.9" height="1.5" fill="#D68910" fill-opacity="0.9"/>
+<text x="358.1" y="247.0" text-anchor="middle" font-size="11" font-weight="bold">0</text>
+<text x="358.1" y="271" text-anchor="middle" font-size="11">fsync 刷盘 n=4</text>
+<rect x="419.1" y="246.0" width="42.9" height="6.0" fill="#D68910" fill-opacity="0.9"/>
+<text x="440.6" y="241.0" text-anchor="middle" font-size="11" font-weight="bold">41</text>
+<text x="440.6" y="271" text-anchor="middle" font-size="11">fsync 刷盘 n=5</text>
+<rect x="501.6" y="252.0" width="42.9" height="1.5" fill="#4C7FB0" fill-opacity="0.9"/>
+<text x="523.1" y="247.0" text-anchor="middle" font-size="11" font-weight="bold">0</text>
+<text x="523.1" y="271" text-anchor="middle" font-size="11">内存带宽 n=2</text>
+<rect x="584.1" y="252.0" width="42.9" height="1.5" fill="#4C7FB0" fill-opacity="0.9"/>
+<text x="605.6" y="247.0" text-anchor="middle" font-size="11" font-weight="bold">0</text>
+<text x="605.6" y="271" text-anchor="middle" font-size="11">内存带宽 n=4</text>
+<rect x="666.6" y="252.0" width="42.9" height="1.5" fill="#4C7FB0" fill-opacity="0.9"/>
+<text x="688.1" y="247.0" text-anchor="middle" font-size="11" font-weight="bold">0</text>
+<text x="688.1" y="271" text-anchor="middle" font-size="11">内存带宽 n=6</text>
+<text x="400.0" y="308" text-anchor="middle" fill="#555" font-size="11">注：CPU n=2 的限流来自 4 个超线程邻居与受害者突发叠加触及 6 核总额度，受害者独占物理核 0、1 未受挤压，故仍 6/6 过 SLO。</text>
+</svg>

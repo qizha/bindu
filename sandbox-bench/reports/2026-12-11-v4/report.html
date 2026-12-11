@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><title>沙箱弹性与邻居争抢实验报告 v4（M4~M7）</title>
+<style>
+body { font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; line-height: 1.75; color: #222; max-width: 900px; margin: 32px auto; padding: 0 20px; }
+h1 { border-bottom: 2px solid #2c3e50; padding-bottom: 8px; }
+h2 { margin-top: 34px; color: #1f3a52; }
+h3 { margin-top: 24px; color: #2c3e50; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; margin: 14px 0; }
+th, td { border: 1px solid #d5dbe1; padding: 7px 9px; text-align: right; }
+th { background: #eef2f7; }
+td:first-child, th:first-child { text-align: left; }
+tr.bad { background: #fdecea; }
+tr.good { background: #eafaf1; }
+.callout { background: #f4f7fa; border-left: 4px solid #4C7FB0; padding: 12px 16px; margin: 16px 0; }
+.warn { background: #fff8e6; border-left: 4px solid #D68910; padding: 12px 16px; margin: 16px 0; }
+svg { max-width: 100%; height: auto; display: block; margin: 18px auto; border: 1px solid #eee; }
+code { background: #f2f4f6; padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+</style></head><body>
+<h1>沙箱弹性与邻居争抢实验报告 v4</h1>
+<p>生成时间：2026-12-11 14:11 (Asia/Shanghai)<br>
+平台：kuasar_sandbox release-v0.2.2 / Cloud Hypervisor（<code>ks-site</code> 6 核 / 12GiB，宿主机 i7-1165G7 4 物理核 8 线程）<br>
+代码与复现配置：<code>github.com/qizha/bindu</code> main（<code>dc21d66</code>）</p>
+
+<div class="callout"><b>核心结论：</b>超线程感知绑核（受害者独占物理核 0、1；邻居与宿主进程限制在物理核 2、3）将 <b>2 个 CPU 邻居</b>造成的受害者 P50 劣化从 <b>+111.8%（132.96s，SLO 0/6）</b>压缩至 <b>+30.4%（81.72s，SLO 6/6）</b>，单次格内降低 51.2s。而<b>内存带宽（6 邻居 +19.8%）</b>与 <b>fsync（4 邻居 +44.8% / 5 邻居 +54.7%）</b>在 CPU 完全隔离、零限流后依然显著，证明它们属于纯内存/缓存与块设备争抢，需要独立的 I/O 隔离手段。</div>
+
+<h2>一、M7 绑核实验设计</h2>
+<ul>
+<li><b>超线程感知分区：</b>物理核 0、1（逻辑核 0,1,4,5）专供受害者，<code>vcpu0→0</code>、<code>vcpu1→1</code>；物理核 2、3（逻辑核 2,3,6,7）供所有邻居及 <code>ks-site</code> 宿主进程使用。</li>
+<li><b>容器内精确绑核：</b>Cloud Hypervisor 每个 vCPU 是独立线程；通过容器 PID 命名空间内的 <code>taskset</code> 绑定，运行期从 <code>intents.json</code> 自动识别受害者与邻居角色，每格留存 <code>m7_pinning.log</code> 验证落位。</li>
+<li><b>样本：</b>每格 3 独立 run × 2 计分任务 + 1 预热（n=6），格间 45s 冷却；27 格共 81 个计分任务全部有效。</li>
+</ul>
+
+<h2>二、M6（未绑核）vs M7（绑核）对比</h2>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="420" font-family="sans-serif" font-size="12">
+<rect width="840" height="420" fill="white"/>
+<text x="420.0" y="21" text-anchor="middle" font-size="15" font-weight="bold">M7 绑核隔离 vs M6 未绑核：受害者 P50 耗时对比（实线=绑核 M7，虚线=未绑核 M6）</text>
+<line x1="62" y1="340.9" x2="712" y2="340.9" stroke="#eee"/>
+<text x="55" y="344.9" text-anchor="end">60s</text>
+<line x1="62" y1="286.8" x2="712" y2="286.8" stroke="#eee"/>
+<text x="55" y="290.8" text-anchor="end">75s</text>
+<line x1="62" y1="232.6" x2="712" y2="232.6" stroke="#eee"/>
+<text x="55" y="236.6" text-anchor="end">90s</text>
+<line x1="62" y1="178.4" x2="712" y2="178.4" stroke="#eee"/>
+<text x="55" y="182.4" text-anchor="end">105s</text>
+<line x1="62" y1="124.3" x2="712" y2="124.3" stroke="#eee"/>
+<text x="55" y="128.3" text-anchor="end">120s</text>
+<line x1="62" y1="70.1" x2="712" y2="70.1" stroke="#eee"/>
+<text x="55" y="74.1" text-anchor="end">135s</text>
+<line x1="62" y1="232.6" x2="712" y2="232.6" stroke="#8E44AD" stroke-width="1.6" stroke-dasharray="6,4"/>
+<text x="708" y="227.6" text-anchor="end" fill="#8E44AD" font-size="11">90s SLO 红线</text>
+<line x1="62" y1="330.9" x2="712" y2="330.9" stroke="#888" stroke-width="1.1" stroke-dasharray="2,3"/>
+<text x="349.9" y="342.9" fill="#888" font-size="10">M6基线 62.8s</text>
+<line x1="62" y1="331.3" x2="712" y2="331.3" stroke="#222" stroke-width="1.1" stroke-dasharray="2,3"/>
+<text x="349.9" y="325.3" fill="#222" font-size="10">M7基线 62.7s</text>
+<text x="62.0" y="379" text-anchor="middle">0</text>
+<text x="154.9" y="379" text-anchor="middle">1</text>
+<text x="247.7" y="379" text-anchor="middle">2</text>
+<text x="340.6" y="379" text-anchor="middle">3</text>
+<text x="433.4" y="379" text-anchor="middle">4</text>
+<text x="526.3" y="379" text-anchor="middle">5</text>
+<text x="619.1" y="379" text-anchor="middle">6</text>
+<text x="712.0" y="379" text-anchor="middle">7</text>
+<text x="387.0" y="410" text-anchor="middle">同机持续保活邻居数（每沙箱 2 vCPU / 2GiB，L2 强度；受害者独占物理核 0、1）</text>
+<path d="M62.0,331.3 L154.9,287.4 L247.7,262.5" fill="none" stroke="#C0392B" stroke-width="2.6"/>
+<circle cx="62.0" cy="331.3" r="4" fill="#C0392B"/>
+<circle cx="154.9" cy="287.4" r="4" fill="#C0392B"/>
+<circle cx="247.7" cy="262.5" r="4" fill="#C0392B"/>
+<path d="M62.0,330.9 L154.9,273.7 L247.7,77.5" fill="none" stroke="#C0392B" stroke-width="2" stroke-dasharray="6,4" opacity="0.65"/>
+<rect x="151.3" y="270.1" width="7.2" height="7.2" fill="white" stroke="#C0392B" stroke-width="1.6"/>
+<text x="154.9" y="263.7" text-anchor="middle" fill="#C0392B" font-size="10.5" opacity="0.85">78.6s (+25%)</text>
+<rect x="244.1" y="73.9" width="7.2" height="7.2" fill="white" stroke="#C0392B" stroke-width="1.6"/>
+<text x="247.7" y="67.5" text-anchor="middle" fill="#C0392B" font-size="10.5" opacity="0.85">133.0s (+112%)</text>
+<text x="255.7" y="256.5" fill="#C0392B" font-size="11" font-weight="bold">81.7s (+30%)</text>
+<path d="M62.0,331.3 L247.7,313.8 L433.4,290.1 L619.1,286.5" fill="none" stroke="#4C7FB0" stroke-width="2.6"/>
+<circle cx="62.0" cy="331.3" r="4" fill="#4C7FB0"/>
+<circle cx="247.7" cy="313.8" r="4" fill="#4C7FB0"/>
+<circle cx="433.4" cy="290.1" r="4" fill="#4C7FB0"/>
+<circle cx="619.1" cy="286.5" r="4" fill="#4C7FB0"/>
+<path d="M62.0,330.9 L619.1,290.5" fill="none" stroke="#4C7FB0" stroke-width="2" stroke-dasharray="6,4" opacity="0.65"/>
+<rect x="615.5" y="286.9" width="7.2" height="7.2" fill="white" stroke="#4C7FB0" stroke-width="1.6"/>
+<text x="619.1" y="306.5" text-anchor="middle" fill="#4C7FB0" font-size="10.5" opacity="0.85">74.0s (+18%)</text>
+<text x="627.1" y="280.5" fill="#4C7FB0" font-size="11" font-weight="bold">75.1s (+20%)</text>
+<path d="M62.0,331.3 L247.7,279.8 L433.4,230.0 L526.3,207.6" fill="none" stroke="#D68910" stroke-width="2.6"/>
+<circle cx="62.0" cy="331.3" r="4" fill="#D68910"/>
+<circle cx="247.7" cy="279.8" r="4" fill="#D68910"/>
+<circle cx="433.4" cy="230.0" r="4" fill="#D68910"/>
+<circle cx="526.3" cy="207.6" r="4" fill="#D68910"/>
+<path d="M62.0,330.9 L433.4,254.3 L526.3,234.7" fill="none" stroke="#D68910" stroke-width="2" stroke-dasharray="6,4" opacity="0.65"/>
+<rect x="429.8" y="250.7" width="7.2" height="7.2" fill="white" stroke="#D68910" stroke-width="1.6"/>
+<text x="442.4" y="246.3" text-anchor="start" fill="#D68910" font-size="10.5" opacity="0.85">84.0s (+34%)</text>
+<rect x="522.7" y="231.1" width="7.2" height="7.2" fill="white" stroke="#D68910" stroke-width="1.6"/>
+<text x="526.3" y="225.7" text-anchor="middle" fill="#D68910" font-size="10.5" opacity="0.85">89.4s (+42%)</text>
+<text x="534.3" y="201.6" fill="#D68910" font-size="11" font-weight="bold">96.9s (+55%)</text>
+<line x1="221.7142857142857" y1="77.49101972222223" x2="221.7142857142857" y2="262.5040297222222" stroke="#C0392B" stroke-width="1.5" marker-end="url(#arr)"/>
+<defs><marker id="arr" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#C0392B"/></marker></defs>
+<text x="215.7142857142857" y="174.0" text-anchor="end" fill="#C0392B" font-size="11" font-weight="bold">绑核降 51.2s</text>
+<text x="712" y="48" text-anchor="end" fill="#555" font-size="11">实线圆点 = M7 绑核　|　虚线方点 = M6 未绑核</text>
+<line x1="80" y1="44" x2="104" y2="44" stroke="#C0392B" stroke-width="2.6"/>
+<text x="109" y="48" fill="#333">CPU 打满</text>
+<line x1="225" y1="44" x2="249" y2="44" stroke="#4C7FB0" stroke-width="2.6"/>
+<text x="254" y="48" fill="#333">内存带宽</text>
+<line x1="370" y1="44" x2="394" y2="44" stroke="#D68910" stroke-width="2.6"/>
+<text x="399" y="48" fill="#333">fsync 刷盘</text>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="390" font-family="sans-serif" font-size="12">
+<rect width="840" height="390" fill="white"/>
+<text x="420.0" y="21" text-anchor="middle" font-size="15" font-weight="bold">M6（浅色，未绑核）vs M7（深色，绑核）受害者 P50 劣化幅度对比</text>
+<line x1="58" y1="304.0" x2="784" y2="304.0" stroke="#999"/>
+<text x="52" y="308.0" text-anchor="end">0%</text>
+<line x1="58" y1="249.6" x2="784" y2="249.6" stroke="#eee"/>
+<text x="52" y="253.6" text-anchor="end">25%</text>
+<line x1="58" y1="195.2" x2="784" y2="195.2" stroke="#eee"/>
+<text x="52" y="199.2" text-anchor="end">50%</text>
+<line x1="58" y1="140.8" x2="784" y2="140.8" stroke="#eee"/>
+<text x="52" y="144.8" text-anchor="end">75%</text>
+<line x1="58" y1="86.4" x2="784" y2="86.4" stroke="#eee"/>
+<text x="52" y="90.4" text-anchor="end">100%</text>
+<line x1="58" y1="32.0" x2="784" y2="32.0" stroke="#eee"/>
+<text x="52" y="36.0" text-anchor="end">125%</text>
+<line x1="58" y1="217.0" x2="784" y2="217.0" stroke="#8E44AD" stroke-width="1.6" stroke-dasharray="6,4"/>
+<text x="780" y="212.0" text-anchor="end" fill="#8E44AD" font-size="11">40% 拐点线</text>
+<rect x="83.4" y="249.1" width="28.7" height="54.9" fill="#C0392B" fill-opacity="0.3"/>
+<text x="97.8" y="245.1" text-anchor="middle" font-size="10" font-weight="bold">25.2%</text>
+<rect x="115.1" y="261.8" width="28.7" height="42.2" fill="#C0392B" fill-opacity="0.95"/>
+<text x="129.4" y="257.8" text-anchor="middle" font-size="10" font-weight="bold">19.4%</text>
+<text x="112.1" y="323" text-anchor="middle" font-size="11">1邻居</text>
+<text x="112.1" y="338" text-anchor="middle" font-size="10" fill="#555">M7 SLO 6/6</text>
+<rect x="170.3" y="60.8" width="28.7" height="243.2" fill="#C0392B" fill-opacity="0.3"/>
+<text x="184.6" y="56.8" text-anchor="middle" font-size="10" font-weight="bold">111.8%</text>
+<rect x="202.0" y="237.8" width="28.7" height="66.2" fill="#C0392B" fill-opacity="0.95"/>
+<text x="216.3" y="233.8" text-anchor="middle" font-size="10" font-weight="bold">30.4%</text>
+<text x="199.0" y="323" text-anchor="middle" font-size="11">2邻居</text>
+<text x="199.0" y="338" text-anchor="middle" font-size="10" fill="#555">M7 SLO 6/6</text>
+<text x="184.6" y="356" text-anchor="middle" font-size="12" fill="#C0392B" font-weight="bold">CPU 打满</text>
+<rect x="257.2" y="290.0" width="28.7" height="14" fill="#eee"/>
+<text x="271.5" y="286.0" text-anchor="middle" font-size="9.5" fill="#777">未跑</text>
+<rect x="288.8" y="254.5" width="28.7" height="49.5" fill="#D68910" fill-opacity="0.95"/>
+<text x="303.2" y="250.5" text-anchor="middle" font-size="10" font-weight="bold">22.8%</text>
+<text x="285.8" y="323" text-anchor="middle" font-size="11">2邻居</text>
+<text x="285.8" y="338" text-anchor="middle" font-size="10" fill="#555">M7 SLO 6/6</text>
+<rect x="344.1" y="230.5" width="28.7" height="73.5" fill="#D68910" fill-opacity="0.3"/>
+<text x="358.4" y="226.5" text-anchor="middle" font-size="10" font-weight="bold">33.8%</text>
+<rect x="375.7" y="206.6" width="28.7" height="97.4" fill="#D68910" fill-opacity="0.95"/>
+<text x="390.1" y="202.6" text-anchor="middle" font-size="10" font-weight="bold">44.8%</text>
+<text x="372.7" y="323" text-anchor="middle" font-size="11">4邻居</text>
+<text x="372.7" y="338" text-anchor="middle" font-size="10" fill="#C0392B">M7 SLO 2/6</text>
+<rect x="430.9" y="211.7" width="28.7" height="92.3" fill="#D68910" fill-opacity="0.3"/>
+<text x="445.3" y="207.7" text-anchor="middle" font-size="10" font-weight="bold">42.4%</text>
+<rect x="462.6" y="185.0" width="28.7" height="119.0" fill="#D68910" fill-opacity="0.95"/>
+<text x="476.9" y="181.0" text-anchor="middle" font-size="10" font-weight="bold">54.7%</text>
+<text x="459.6" y="323" text-anchor="middle" font-size="11">5邻居</text>
+<text x="459.6" y="338" text-anchor="middle" font-size="10" fill="#C0392B">M7 SLO 0/6</text>
+<text x="445.3" y="356" text-anchor="middle" font-size="12" fill="#D68910" font-weight="bold">fsync 刷盘</text>
+<rect x="517.8" y="290.0" width="28.7" height="14" fill="#eee"/>
+<text x="532.1" y="286.0" text-anchor="middle" font-size="9.5" fill="#777">未跑</text>
+<rect x="549.5" y="287.1" width="28.7" height="16.9" fill="#4C7FB0" fill-opacity="0.95"/>
+<text x="563.8" y="283.1" text-anchor="middle" font-size="10" font-weight="bold">7.8%</text>
+<text x="546.5" y="323" text-anchor="middle" font-size="11">2邻居</text>
+<text x="546.5" y="338" text-anchor="middle" font-size="10" fill="#555">M7 SLO 6/6</text>
+<rect x="604.7" y="290.0" width="28.7" height="14" fill="#eee"/>
+<text x="619.0" y="286.0" text-anchor="middle" font-size="9.5" fill="#777">未跑</text>
+<rect x="636.3" y="264.3" width="28.7" height="39.7" fill="#4C7FB0" fill-opacity="0.95"/>
+<text x="650.7" y="260.3" text-anchor="middle" font-size="10" font-weight="bold">18.2%</text>
+<text x="633.3" y="323" text-anchor="middle" font-size="11">4邻居</text>
+<text x="633.3" y="338" text-anchor="middle" font-size="10" fill="#555">M7 SLO 6/6</text>
+<rect x="691.5" y="265.2" width="28.7" height="38.8" fill="#4C7FB0" fill-opacity="0.3"/>
+<text x="705.9" y="261.2" text-anchor="middle" font-size="10" font-weight="bold">17.8%</text>
+<rect x="723.2" y="260.9" width="28.7" height="43.1" fill="#4C7FB0" fill-opacity="0.95"/>
+<text x="737.6" y="256.9" text-anchor="middle" font-size="10" font-weight="bold">19.8%</text>
+<text x="720.2" y="323" text-anchor="middle" font-size="11">6邻居</text>
+<text x="720.2" y="338" text-anchor="middle" font-size="10" fill="#555">M7 SLO 6/6</text>
+<text x="705.9" y="356" text-anchor="middle" font-size="12" fill="#4C7FB0" font-weight="bold">内存带宽</text>
+</svg>
+<table>
+<tr><th>邻居画像</th><th>邻居数(声明vCPU)</th><th>M6 P50 / 伤害 / SLO</th><th>M7 P50</th><th>M7 P95</th><th>M7 P50伤害</th><th>M7 P95伤害</th><th>M7 SLO</th><th>M7限流(3轮)</th></tr>
+<tr><td>新鲜基线</td><td>0 (2)</td><td>62.78s / — / 6/6</td><td>62.67s</td><td>63.65s</td><td>—</td><td>—</td><td>6/6</td><td>0</td></tr>
+<tr><td>CPU 打满</td><td>1 (4)</td><td>78.62s / +25.2% / 6/6</td><td>74.83s</td><td>80.28s</td><td><b>+19.4%</b></td><td><b>+26.1%</b></td><td>6/6</td><td>1</td></tr>
+<tr class="good"><td>CPU 打满</td><td>2 (6)</td><td>132.96s / +111.8% / 0/6</td><td>81.72s</td><td>85.17s</td><td><b>+30.4%</b></td><td><b>+33.8%</b></td><td>6/6</td><td>1278</td></tr>
+<tr><td>fsync 刷盘</td><td>2 (6)</td><td>74.15s / +18.1% / 摸底n=2</td><td>76.93s</td><td>83.68s</td><td><b>+22.8%</b></td><td><b>+31.5%</b></td><td>6/6</td><td>0</td></tr>
+<tr class="bad"><td>fsync 刷盘</td><td>4 (10)</td><td>84.00s / +33.8% / 6/6</td><td>90.71s</td><td>113.28s</td><td><b>+44.8%</b></td><td><b>+78.0%</b></td><td>2/6</td><td>0</td></tr>
+<tr class="bad"><td>fsync 刷盘</td><td>5 (12)</td><td>89.41s / +42.4% / 3/6</td><td>96.94s</td><td>104.18s</td><td><b>+54.7%</b></td><td><b>+63.7%</b></td><td>0/6</td><td>41</td></tr>
+<tr><td>内存带宽</td><td>2 (6)</td><td>63.93s / +1.8% / 摸底n=2</td><td>67.53s</td><td>72.32s</td><td><b>+7.8%</b></td><td><b>+13.6%</b></td><td>6/6</td><td>0</td></tr>
+<tr><td>内存带宽</td><td>4 (10)</td><td>71.83s / +14.4% / 摸底n=2</td><td>74.09s</td><td>76.10s</td><td><b>+18.2%</b></td><td><b>+19.6%</b></td><td>6/6</td><td>0</td></tr>
+<tr><td>内存带宽</td><td>6 (14)</td><td>73.98s / +17.8% / 6/6</td><td>75.08s</td><td>76.80s</td><td><b>+19.8%</b></td><td><b>+20.7%</b></td><td>6/6</td><td>0</td></tr>
+
+</table>
+<p style="color:#666;font-size:12px">注：标“摸底n=2”的 M6 数据来自同配置单轮摸底（正式矩阵未覆盖该格）；M7 每格均为 3 轮正式样本。</p>
+
+<h2>三、分维度机制解读</h2>
+<h3>1. CPU 打满：绑核直接拆掉“抢核炸弹”</h3>
+<p>未绑核时，2 个 CPU 邻居（4 个 vCPU 线程）与受害者在 6 核配额内混战并触发严重限流，P50 飙至 132.96s。绑核后受害者独占 2 个物理核，2 邻居 P50 降至 <b>81.72s</b>，6/6 通过 90s SLO。CPU n=2 仍记录到 3 轮合计 1278 次 <code>nr_throttled</code>（4 个超线程邻居按逻辑核计费 + 受害者突发触及 6 核总额度），但因受害者物理核独立，未转化为致命延迟。剩余 ~30% 差距主要来自共享 L3/内存总线与笔记本全核功耗墙（高载全核约 2.5GHz）。</p>
+<h3>2. 内存带宽：零 CPU 限流下依然慢 ~20%</h3>
+<p>2/4/6 邻居在绑核后全程 <b>0 次 CPU 限流</b>，P50 分别为 67.53s（+7.8%）、74.09s（+18.2%）、75.08s（+19.8%）。6 邻居与未绑核 M6（+17.8%）几乎一致，证实该维度为纯内存/L3 争抢。受限于容器 12GiB 内存（8 邻居+1 受害者需 18GiB）与 2MiB 工作集，本机未达到 40% 拐点。</p>
+<h3>3. fsync 刷盘：剥离 CPU 争抢后拐点前移</h3>
+<p>2 邻居即慢 +22.8%，4 邻居 P50 达 <b>90.71s（+44.8%，4/6 破 SLO）</b>，5 邻居达 <b>96.94s（+54.7%，0/6）</b>。未绑核时 6 核总闸会顺带限流刷盘施害者，相当于“误伤式刹车”；绑核后施害者全速刷盘，宿主块设备/日志串行队列成为唯一瓶颈。4 邻居三轮 P50 从 86.92s 爬升至 94.44s、104.59s（单任务峰值 118.24s），期间 CPU 限流为 0，可能与笔记本 SSD 持续写入后的后台回收/热状态有关，原始数据全部保留未删改。</p>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="320" font-family="sans-serif" font-size="12">
+<rect width="800" height="320" fill="white"/>
+<text x="400.0" y="21" text-anchor="middle" font-size="15" font-weight="bold">M7 绑核后 ks-site 容器 cgroup CPU 限流次数（每格 3 轮合计，cpu.stat nr_throttled 增量）</text>
+<line x1="56" y1="252.0" x2="744" y2="252.0" stroke="#999"/>
+<text x="50" y="256.0" text-anchor="end">0</text>
+<line x1="56" y1="208.0" x2="744" y2="208.0" stroke="#eee"/>
+<text x="50" y="212.0" text-anchor="end">300</text>
+<line x1="56" y1="164.0" x2="744" y2="164.0" stroke="#eee"/>
+<text x="50" y="168.0" text-anchor="end">600</text>
+<line x1="56" y1="120.0" x2="744" y2="120.0" stroke="#eee"/>
+<text x="50" y="124.0" text-anchor="end">900</text>
+<line x1="56" y1="76.0" x2="744" y2="76.0" stroke="#eee"/>
+<text x="50" y="80.0" text-anchor="end">1200</text>
+<line x1="56" y1="32.0" x2="744" y2="32.0" stroke="#eee"/>
+<text x="50" y="36.0" text-anchor="end">1500</text>
+<rect x="89.2" y="251.9" width="42.9" height="1.5" fill="#C0392B" fill-opacity="0.9"/>
+<text x="110.6" y="246.9" text-anchor="middle" font-size="11" font-weight="bold">1</text>
+<text x="110.6" y="271" text-anchor="middle" font-size="11">CPU 打满 n=1</text>
+<rect x="171.7" y="64.6" width="42.9" height="187.4" fill="#C0392B" fill-opacity="0.9"/>
+<text x="193.1" y="59.6" text-anchor="middle" font-size="11" font-weight="bold">1278</text>
+<text x="193.1" y="271" text-anchor="middle" font-size="11">CPU 打满 n=2</text>
+<rect x="254.2" y="252.0" width="42.9" height="1.5" fill="#D68910" fill-opacity="0.9"/>
+<text x="275.6" y="247.0" text-anchor="middle" font-size="11" font-weight="bold">0</text>
+<text x="275.6" y="271" text-anchor="middle" font-size="11">fsync 刷盘 n=2</text>
+<rect x="336.6" y="252.0" width="42.9" height="1.5" fill="#D68910" fill-opacity="0.9"/>
+<text x="358.1" y="247.0" text-anchor="middle" font-size="11" font-weight="bold">0</text>
+<text x="358.1" y="271" text-anchor="middle" font-size="11">fsync 刷盘 n=4</text>
+<rect x="419.1" y="246.0" width="42.9" height="6.0" fill="#D68910" fill-opacity="0.9"/>
+<text x="440.6" y="241.0" text-anchor="middle" font-size="11" font-weight="bold">41</text>
+<text x="440.6" y="271" text-anchor="middle" font-size="11">fsync 刷盘 n=5</text>
+<rect x="501.6" y="252.0" width="42.9" height="1.5" fill="#4C7FB0" fill-opacity="0.9"/>
+<text x="523.1" y="247.0" text-anchor="middle" font-size="11" font-weight="bold">0</text>
+<text x="523.1" y="271" text-anchor="middle" font-size="11">内存带宽 n=2</text>
+<rect x="584.1" y="252.0" width="42.9" height="1.5" fill="#4C7FB0" fill-opacity="0.9"/>
+<text x="605.6" y="247.0" text-anchor="middle" font-size="11" font-weight="bold">0</text>
+<text x="605.6" y="271" text-anchor="middle" font-size="11">内存带宽 n=4</text>
+<rect x="666.6" y="252.0" width="42.9" height="1.5" fill="#4C7FB0" fill-opacity="0.9"/>
+<text x="688.1" y="247.0" text-anchor="middle" font-size="11" font-weight="bold">0</text>
+<text x="688.1" y="271" text-anchor="middle" font-size="11">内存带宽 n=6</text>
+<text x="400.0" y="308" text-anchor="middle" fill="#555" font-size="11">注：CPU n=2 的限流来自 4 个超线程邻居与受害者突发叠加触及 6 核总额度，受害者独占物理核 0、1 未受挤压，故仍 6/6 过 SLO。</text>
+</svg>
+
+<h2>四、历史实验结论（M4 / M5勘误 / M6）</h2>
+<ul>
+<li><b>M4 EXP-CORE：</b>1/2/4 vCPU 的 TEL 中位数几乎相同（65~66s），加核不提速。</li>
+<li><b>M4 EXP-DENSITY：</b>同机 1/2/4 沙箱 TEL 中位数 65.2s → 78.8s → 109.5s（+68%），对称密度是主因。</li>
+<li><b>M4 EXP-NEIGHBOR：</b>单沙箱内共驻压力对受害者影响 &lt;1s（不可外推跨沙箱）。</li>
+<li><b>M5 勘误（v3）：</b>一次性 CLI 退出导致邻居压力提前终止，已修复为每虚拟机常驻守护进程（<code>3ef5501</code>）。</li>
+</ul>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="390" font-family="sans-serif" font-size="12">
+<rect width="800" height="390" fill="white"/>
+<text x="400.0" y="20" text-anchor="middle" font-size="15" font-weight="bold">M6 稳态保活邻居争抢：受害者耗时 vs 邻居数（实线=P50，虚线=P95）</text>
+<line x1="60" y1="314.2" x2="690" y2="314.2" stroke="#eee"/>
+<text x="54" y="318.2" text-anchor="end">60s</text>
+<line x1="60" y1="266.8" x2="690" y2="266.8" stroke="#eee"/>
+<text x="54" y="270.8" text-anchor="end">75s</text>
+<line x1="60" y1="219.5" x2="690" y2="219.5" stroke="#eee"/>
+<text x="54" y="223.5" text-anchor="end">90s</text>
+<line x1="60" y1="172.1" x2="690" y2="172.1" stroke="#eee"/>
+<text x="54" y="176.1" text-anchor="end">105s</text>
+<line x1="60" y1="124.7" x2="690" y2="124.7" stroke="#eee"/>
+<text x="54" y="128.7" text-anchor="end">120s</text>
+<line x1="60" y1="77.4" x2="690" y2="77.4" stroke="#eee"/>
+<text x="54" y="81.4" text-anchor="end">135s</text>
+<line x1="60" y1="30.0" x2="690" y2="30.0" stroke="#eee"/>
+<text x="54" y="34.0" text-anchor="end">150s</text>
+<line x1="60" y1="219.5" x2="690" y2="219.5" stroke="#8E44AD" stroke-width="1.6" stroke-dasharray="6,4"/>
+<text x="746" y="214.5" text-anchor="end" fill="#8E44AD" font-size="11">90s SLO</text>
+<line x1="60" y1="305.4" x2="690" y2="305.4" stroke="#777" stroke-width="1.2" stroke-dasharray="2,3"/>
+<text x="694" y="300.4" fill="#555" font-size="11">基线 62.8s</text>
+<text x="60.0" y="350" text-anchor="middle">0</text>
+<text x="138.8" y="350" text-anchor="middle">1</text>
+<text x="217.5" y="350" text-anchor="middle">2</text>
+<text x="296.2" y="350" text-anchor="middle">3</text>
+<text x="375.0" y="350" text-anchor="middle">4</text>
+<text x="453.8" y="350" text-anchor="middle">5</text>
+<text x="532.5" y="350" text-anchor="middle">6</text>
+<text x="611.2" y="350" text-anchor="middle">7</text>
+<text x="690.0" y="350" text-anchor="middle">8</text>
+<text x="375.0" y="380" text-anchor="middle">同机持续保活邻居沙箱数量（每沙箱 2 vCPU / 2GiB；受害者固定 2 vCPU）</text>
+<path d="M60.0,305.4 L138.8,255.4 L217.5,83.8" fill="none" stroke="#C0392B" stroke-width="2.3"/>
+<circle cx="60.0" cy="305.4" r="3.6" fill="#C0392B"/>
+<circle cx="138.8" cy="255.4" r="3.6" fill="#C0392B"/>
+<circle cx="217.5" cy="83.8" r="3.6" fill="#C0392B"/>
+<path d="M60.0,291.0 L138.8,228.6 L217.5,56.8" fill="none" stroke="#C0392B" stroke-width="2.3" stroke-dasharray="5,4"/>
+<circle cx="60.0" cy="291.0" r="3.6" fill="#C0392B"/>
+<circle cx="138.8" cy="228.6" r="3.6" fill="#C0392B"/>
+<circle cx="217.5" cy="56.8" r="3.6" fill="#C0392B"/>
+<text x="224.5" y="87.8" fill="#C0392B" font-size="11" font-weight="bold">133.0s (+112%)</text>
+<path d="M60.0,305.4 L375.0,238.4 L453.8,221.3 L532.5,190.3" fill="none" stroke="#7FB069" stroke-width="2.3"/>
+<circle cx="375.0" cy="238.4" r="3.6" fill="#7FB069"/>
+<circle cx="453.8" cy="221.3" r="3.6" fill="#7FB069"/>
+<circle cx="532.5" cy="190.3" r="3.6" fill="#7FB069"/>
+<path d="M60.0,291.0 L375.0,236.1 L453.8,211.6 L532.5,175.4" fill="none" stroke="#7FB069" stroke-width="2.3" stroke-dasharray="5,4"/>
+<circle cx="375.0" cy="236.1" r="3.6" fill="#7FB069"/>
+<circle cx="453.8" cy="211.6" r="3.6" fill="#7FB069"/>
+<circle cx="532.5" cy="175.4" r="3.6" fill="#7FB069"/>
+<text x="539.5" y="194.3" fill="#7FB069" font-size="11" font-weight="bold">99.2s (+58%)</text>
+<path d="M60.0,305.4 L532.5,270.1" fill="none" stroke="#4C7FB0" stroke-width="2.3"/>
+<circle cx="532.5" cy="270.1" r="3.6" fill="#4C7FB0"/>
+<path d="M60.0,291.0 L532.5,252.6" fill="none" stroke="#4C7FB0" stroke-width="2.3" stroke-dasharray="5,4"/>
+<circle cx="532.5" cy="252.6" r="3.6" fill="#4C7FB0"/>
+<text x="539.5" y="274.1" fill="#4C7FB0" font-size="11" font-weight="bold">74.0s (+18%)</text>
+<line x1="76" y1="42" x2="100" y2="42" stroke="#C0392B" stroke-width="3"/>
+<text x="105" y="46" fill="#333">CPU 打满</text>
+<line x1="226" y1="42" x2="250" y2="42" stroke="#4C7FB0" stroke-width="3"/>
+<text x="255" y="46" fill="#333">内存带宽</text>
+<line x1="376" y1="42" x2="400" y2="42" stroke="#7FB069" stroke-width="3"/>
+<text x="405" y="46" fill="#333">fsync 刷盘</text>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="370" font-family="sans-serif" font-size="12">
+<rect width="800" height="370" fill="white"/>
+<text x="400.0" y="20" text-anchor="middle" font-size="15" font-weight="bold">M6 稳态邻居伤害：相对新鲜基线的劣化百分比（浅色=P50，深色=P95）</text>
+<line x1="60" y1="288.0" x2="750" y2="288.0" stroke="#999"/>
+<text x="54" y="292.0" text-anchor="end">0%</text>
+<line x1="60" y1="236.4" x2="750" y2="236.4" stroke="#eee"/>
+<text x="54" y="240.4" text-anchor="end">25%</text>
+<line x1="60" y1="184.8" x2="750" y2="184.8" stroke="#eee"/>
+<text x="54" y="188.8" text-anchor="end">50%</text>
+<line x1="60" y1="133.2" x2="750" y2="133.2" stroke="#eee"/>
+<text x="54" y="137.2" text-anchor="end">75%</text>
+<line x1="60" y1="81.6" x2="750" y2="81.6" stroke="#eee"/>
+<text x="54" y="85.6" text-anchor="end">100%</text>
+<line x1="60" y1="30.0" x2="750" y2="30.0" stroke="#eee"/>
+<text x="54" y="34.0" text-anchor="end">125%</text>
+<line x1="60" y1="205.4" x2="750" y2="205.4" stroke="#8E44AD" stroke-width="1.6" stroke-dasharray="6,4"/>
+<text x="746" y="200.4" text-anchor="end" fill="#8E44AD" font-size="11">40% 拐点线</text>
+<rect x="90.8" y="235.9" width="36.8" height="52.1" fill="#C0392B" fill-opacity="0.42"/>
+<text x="109.2" y="231.9" text-anchor="middle" font-size="10" font-weight="bold">25.2%</text>
+<rect x="130.7" y="227.5" width="36.8" height="60.5" fill="#C0392B" fill-opacity="0.92"/>
+<text x="149.1" y="223.5" text-anchor="middle" font-size="10" font-weight="bold">29.3%</text>
+<text x="127.7" y="308" text-anchor="middle" font-size="11">1邻居</text>
+<text x="127.7" y="324" text-anchor="middle" font-size="10" fill="#555">SLO 6/6</text>
+<rect x="199.2" y="57.3" width="36.8" height="230.7" fill="#C0392B" fill-opacity="0.42"/>
+<text x="217.6" y="53.3" text-anchor="middle" font-size="10" font-weight="bold">111.8%</text>
+<rect x="239.0" y="60.8" width="36.8" height="227.2" fill="#C0392B" fill-opacity="0.92"/>
+<text x="257.4" y="56.8" text-anchor="middle" font-size="10" font-weight="bold">110.1%</text>
+<text x="236.0" y="308" text-anchor="middle" font-size="11">2邻居</text>
+<text x="236.0" y="324" text-anchor="middle" font-size="10" fill="#C0392B">SLO 0/6</text>
+<text x="199.2" y="342" text-anchor="middle" font-size="12" fill="#C0392B" font-weight="bold">CPU 打满</text>
+<rect x="307.5" y="218.2" width="36.8" height="69.8" fill="#7FB069" fill-opacity="0.42"/>
+<text x="325.9" y="214.2" text-anchor="middle" font-size="10" font-weight="bold">33.8%</text>
+<rect x="347.3" y="234.8" width="36.8" height="53.2" fill="#7FB069" fill-opacity="0.92"/>
+<text x="365.7" y="230.8" text-anchor="middle" font-size="10" font-weight="bold">25.8%</text>
+<text x="344.3" y="308" text-anchor="middle" font-size="11">4邻居</text>
+<text x="344.3" y="324" text-anchor="middle" font-size="10" fill="#555">SLO 6/6</text>
+<rect x="415.8" y="200.5" width="36.8" height="87.5" fill="#7FB069" fill-opacity="0.42"/>
+<text x="434.2" y="196.5" text-anchor="middle" font-size="10" font-weight="bold">42.4%</text>
+<rect x="455.7" y="211.0" width="36.8" height="77.0" fill="#7FB069" fill-opacity="0.92"/>
+<text x="474.1" y="207.0" text-anchor="middle" font-size="10" font-weight="bold">37.3%</text>
+<text x="452.7" y="308" text-anchor="middle" font-size="11">5邻居</text>
+<text x="452.7" y="324" text-anchor="middle" font-size="10" fill="#C0392B">SLO 3/6</text>
+<rect x="524.2" y="168.2" width="36.8" height="119.8" fill="#7FB069" fill-opacity="0.42"/>
+<text x="542.6" y="164.2" text-anchor="middle" font-size="10" font-weight="bold">58.1%</text>
+<rect x="564.0" y="175.9" width="36.8" height="112.1" fill="#7FB069" fill-opacity="0.92"/>
+<text x="582.4" y="171.9" text-anchor="middle" font-size="10" font-weight="bold">54.3%</text>
+<text x="561.0" y="308" text-anchor="middle" font-size="11">6邻居</text>
+<text x="561.0" y="324" text-anchor="middle" font-size="10" fill="#C0392B">SLO 0/6</text>
+<text x="524.2" y="342" text-anchor="middle" font-size="12" fill="#7FB069" font-weight="bold">fsync 刷盘</text>
+<rect x="632.5" y="251.2" width="36.8" height="36.8" fill="#4C7FB0" fill-opacity="0.42"/>
+<text x="650.9" y="247.2" text-anchor="middle" font-size="10" font-weight="bold">17.8%</text>
+<rect x="672.3" y="250.7" width="36.8" height="37.3" fill="#4C7FB0" fill-opacity="0.92"/>
+<text x="690.8" y="246.7" text-anchor="middle" font-size="10" font-weight="bold">18.1%</text>
+<text x="669.3" y="308" text-anchor="middle" font-size="11">6邻居</text>
+<text x="669.3" y="324" text-anchor="middle" font-size="10" fill="#555">SLO 6/6</text>
+<text x="632.5" y="342" text-anchor="middle" font-size="12" fill="#4C7FB0" font-weight="bold">内存带宽</text>
+</svg>
+
+<h2>五、落地建议与复现</h2>
+<ol>
+<li><b>CPU 混部默认开启物理核分区：</b>将关键延迟敏感实例与重载邻居分配到不同物理核（含超线程兄弟核），可直接消除翻倍级 CPU 伤害。</li>
+<li><b>内存与磁盘需独立隔离：</b>内存带宽需更大 L3/MBA（本机不支持）或容量规划；fsync 型负载建议配置 <code>io.max</code> IOPS/BPS 限速、独立日志盘或错峰调度。</li>
+<li><b>复现入口：</b><code>deploy/ks-site/m7_pin_watcher.py</code>、<code>deploy/ks-site/exp-xneighbor-m7-formal.sh</code>；完整逐任务数据见 <code>xneighbor-m7-task_results.csv</code> 与 <code>m7-provenance.json</code>。</li>
+</ol>
+</body></html>
