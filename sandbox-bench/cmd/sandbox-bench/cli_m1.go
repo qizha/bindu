@@ -380,6 +380,24 @@ func cleanCommand(args []string, stdout, stderr io.Writer) int {
 }
 
 func agentCommand(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+	if len(args) == 1 && args[0] == "neighbors-daemon" {
+		if err := runNeighborDaemon(); err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		return 0
+	}
+	if len(args) >= 2 && args[0] == "neighbors" && (args[1] == "start" || args[1] == "stop" || args[1] == "status") {
+		request, err := guest.ParseCLIRequest("v1", os.Getenv("SANDBOX_BENCH_AGENT_TOKEN"), args, stdin)
+		if err == nil {
+			err = forwardNeighborRequest(context.Background(), request, stdout)
+		}
+		if err != nil {
+			fmt.Fprintln(stderr, err)
+			return 1
+		}
+		return 0
+	}
 	agent := guest.NewAgent("v1", os.Getenv("SANDBOX_BENCH_AGENT_TOKEN"))
 	if err := agent.CLI(context.Background(), args, stdin, stdout); err != nil {
 		fmt.Fprintln(stderr, err)

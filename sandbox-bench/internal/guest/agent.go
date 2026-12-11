@@ -56,15 +56,16 @@ func (n *managedNeighbor) metrics() []domain.MetricSample {
 }
 
 type Agent struct {
-	protocol   string
-	token      string
-	root       string
-	mu         sync.Mutex
-	tasks      map[string]Response
-	neighbors  map[string]*managedNeighbor
-	byID       map[string]*managedNeighbor
-	cancelled  map[string]bool
-	guestStats collect.Collector
+	protocol     string
+	token        string
+	root         string
+	mu           sync.Mutex
+	tasks        map[string]Response
+	neighbors    map[string]*managedNeighbor
+	byID         map[string]*managedNeighbor
+	cancelled    map[string]bool
+	guestStats   collect.Collector
+	guestStatsMu sync.Mutex
 }
 
 func NewAgent(protocol, token string) *Agent {
@@ -133,18 +134,21 @@ func (a *Agent) Handle(ctx context.Context, req Request) (Response, error) {
 	case OperationNeighborStatus:
 		a.mu.Lock()
 		managed := a.byID[req.NeighborID]
-		a.mu.Unlock()
 		response.NeighborID = req.NeighborID
 		response.NeighborState = "stopped"
 		if managed != nil {
 			response.NeighborState = managed.state
 		}
+		a.mu.Unlock()
 		return response, nil
 	case OperationMetricsSnapshot:
+		a.guestStatsMu.Lock()
 		if err := a.guestStats.Start(ctx, platform.SandboxInventory{SandboxID: "guest"}); err != nil {
+			a.guestStatsMu.Unlock()
 			return response, err
 		}
 		metrics, err := a.guestStats.Snapshot(ctx)
+		a.guestStatsMu.Unlock()
 		response.Metrics = metrics
 		return response, err
 	case OperationCancel:
@@ -372,32 +376,32 @@ func (a *Agent) stopNeighbor(ctx context.Context, id string) (Response, error) {
 	return response, managed.err
 }
 
-func (a *Agent) CLI(ctx context.Context, args []string, input io.Reader, output io.Writer) error {
+func ParseCLIRequest(protocol, token string, args []string, input io.Reader) (Request, error) {
 	var req Request
 	if input != nil {
 		decoder := json.NewDecoder(input)
 		if err := decoder.Decode(&req); err != nil && err != io.EOF {
-			return err
+			return req, err
 		}
 	}
 	for index := 0; index+1 < len(args); index++ {
 		if args[index] == "--request" {
 			decoded, err := base64.RawURLEncoding.DecodeString(args[index+1])
 			if err != nil {
-				return err
+				return req, err
 			}
 			if err := json.Unmarshal(decoded, &req); err != nil {
-				return err
+				return req, err
 			}
 			args = append(args[:index], args[index+2:]...)
 			break
 		}
 	}
 	if req.ProtocolVersion == "" {
-		req.ProtocolVersion = a.protocol
+		req.ProtocolVersion = protocol
 	}
 	if req.Token == "" {
-		req.Token = a.token
+		req.Token = token
 	}
 	if len(args) > 0 && args[len(args)-1] == "--json" {
 		args = args[:len(args)-1]
@@ -430,8 +434,16 @@ func (a *Agent) CLI(ctx context.Context, args []string, input io.Reader, output 
 				req.Operation = OperationNeighborStatus
 			}
 		} else {
-			return fmt.Errorf("unknown agent CLI operation: %s", strings.Join(args, " "))
+			return req, fmt.Errorf("unknown agent CLI operation: %s", strings.Join(args, " "))
 		}
+	}
+	return req, nil
+}
+
+func (a *Agent) CLI(ctx context.Context, args []string, input io.Reader, output io.Writer) error {
+	req, err := ParseCLIRequest(a.protocol, a.token, args, input)
+	if err != nil {
+		return err
 	}
 	response, err := a.Handle(ctx, req)
 	if err != nil {

@@ -32,6 +32,10 @@ var (
 	ErrUnauthenticated  = errors.New("guest mutation unauthenticated")
 )
 
+type Handler interface {
+	Handle(context.Context, Request) (Response, error)
+}
+
 type Request struct {
 	ProtocolVersion string                  `json:"protocol_version"`
 	Token           string                  `json:"-"`
@@ -185,11 +189,16 @@ func PlatformExecCommand(req Request) []string {
 	command = append(command, "--request", base64.RawURLEncoding.EncodeToString(encoded), "--json")
 	return command
 }
-func DirectHTTPHandler(f *Fake) http.Handler {
+func DirectHTTPHandler(handler Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		var req Request
 		_ = json.NewDecoder(r.Body).Decode(&req)
-		req.Token = strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		auth := strings.TrimSpace(r.Header.Get("Authorization"))
+		if auth == "Bearer" {
+			req.Token = ""
+		} else {
+			req.Token = strings.TrimPrefix(r.Header.Get("Authorization"), "Bearer ")
+		}
 		if req.ProtocolVersion == "" {
 			req.ProtocolVersion = "v1"
 		}
@@ -218,7 +227,7 @@ func DirectHTTPHandler(f *Fake) http.Handler {
 			http.NotFound(w, r)
 			return
 		}
-		response, err := f.Handle(r.Context(), req)
+		response, err := handler.Handle(r.Context(), req)
 		if err != nil {
 			status := http.StatusBadRequest
 			if errors.Is(err, ErrUnauthenticated) {

@@ -175,6 +175,7 @@ M2 普通测试与 fake E2E 均不访问真实 Kuasar、KVM、Docker、systemd �
 | v2 单任务独立时长 45–90 秒（§8.1） | `TestM4WLMixV2IndependentDuration`（`SANDBOX_BENCH_V2_CALIBRATE=1` 且 `GOMAXPROCS=1` 时执行） | `internal/workload/v2_test.go` |
 | 32 MiB／4 KiB fdatasync 不按前缀放大写量（§8.1） | `TestM4PersistenceBlockWritesDoNotRewritePrefixes` | `internal/neighbor/persistence.go` |
 | 600 秒任务超时端到端传递（§8.1, §10） | `TestM4SPIGuestResolvesV2AndPropagates600SecondTimeout`, `TestM4AdapterExecuteTimeoutBecomesBridgeDeadline`, `test_exec_preserves_600_second_deadline` | `internal/controller/guest_client.go`, `internal/platform/kuasar/adapter.go`, `bridge/kuasar_e2b/` |
+| 邻居跨 CLI 进程全程保活、并发冷启动互斥、空 token 兼容与认证（§11.2，邻居全程保活契约） | `TestAgentNeighborDaemonSurvivesCLIProcess`, `TestAgentNeighborDaemonConcurrentAutoStart`, `TestAgentNeighborDaemonEmptyToken`, `TestGuestHTTPBareBearerMeansEmptyToken` | `cmd/sandbox-bench/agent_daemon.go`, `internal/guest/agent.go`, `guest.go` |
 | 实验级预热 run 落盘与统计排除（§16.1） | `TestM4WarmupRunIsHomogeneousTraceableAndExcluded`, `TestM4WarmupTasksExcludedFromEverySummaryStatistic` | `internal/controller/runner.go`, `internal/domain/types.go`, `internal/report/report.go` |
 | v2 TEL 中位数带外警示且不阻断出图（§8.1） | `TestM4WorkloadDurationBandValidityAndReportWarning` | `internal/report/report.go`, `generate.go` |
 | 正式样本量与执行默认值（§10, §16.2） | `TestM4WorkloadVersionAndV2ExecutionDefaults` | `internal/config/parse.go`, `types.go` |
