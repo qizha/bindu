@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="586" font-family="sans-serif" font-size="12">
+<rect width="920" height="586" fill="white"/>
+<text x="460.0" y="24" text-anchor="middle" font-size="16" font-weight="bold">绑核隔离下：扰邻数量对受害者性能劣化的影响</text>
+<text x="460.0" y="43" text-anchor="middle" font-size="11.5" fill="#555">受害者独占物理核 0/1，扰邻限在物理核 2/3 · 绑核基线 P50 = 62.67s</text>
+<text x="64" y="82" font-size="12" font-weight="bold" fill="#2C3E50">典型耗时：P50（秒）</text>
+<line x1="64" y1="263.0" x2="770" y2="263.0" stroke="#eee"/>
+<text x="56" y="267.0" text-anchor="end" fill="#555">60s</text>
+<line x1="64" y1="225.0" x2="770" y2="225.0" stroke="#eee"/>
+<text x="56" y="229.0" text-anchor="end" fill="#555">70s</text>
+<line x1="64" y1="187.0" x2="770" y2="187.0" stroke="#eee"/>
+<text x="56" y="191.0" text-anchor="end" fill="#555">80s</text>
+<line x1="64" y1="149.0" x2="770" y2="149.0" stroke="#eee"/>
+<text x="56" y="153.0" text-anchor="end" fill="#555">90s</text>
+<line x1="64" y1="111.0" x2="770" y2="111.0" stroke="#eee"/>
+<text x="56" y="115.0" text-anchor="end" fill="#555">100s</text>
+<line x1="64" y1="157.6" x2="770" y2="157.6" stroke="#8E44AD" stroke-width="1.3" stroke-dasharray="5,4"/>
+<text x="70" y="170.6" fill="#8E44AD" font-size="10.5">+40% 拐点（87.7s）</text>
+<line x1="64" y1="149.0" x2="770" y2="149.0" stroke="#C0392B" stroke-width="1.1" stroke-dasharray="2,3"/>
+<text x="70" y="144.0" fill="#C0392B" font-size="10.5">90s SLO</text>
+<line x1="70" y1="62" x2="96" y2="62" stroke="#3B7A9E" stroke-width="2.5"/>
+<circle cx="83" cy="62" r="4" fill="#3B7A9E"/>
+<text x="102" y="66" fill="#3B7A9E" font-size="11.5" font-weight="bold">CPU 计算</text>
+<line x1="238" y1="62" x2="264" y2="62" stroke="#C0392B" stroke-width="2.5"/>
+<circle cx="251" cy="62" r="4" fill="#C0392B"/>
+<text x="270" y="66" fill="#C0392B" font-size="11.5" font-weight="bold">fsync 磁盘同步</text>
+<line x1="406" y1="62" x2="432" y2="62" stroke="#229954" stroke-width="2.5"/>
+<circle cx="419" cy="62" r="4" fill="#229954"/>
+<text x="438" y="66" fill="#229954" font-size="11.5" font-weight="bold">内存带宽</text>
+<polygon points="582,56 588,62 582,68 576,62" fill="white" stroke="#555" stroke-width="1.5"/>
+<text x="594" y="66" fill="#666" font-size="11">空心菱形 = M7b 单轮探针（n=2）</text>
+<path d="M64.0,252.9 L172.6,206.6 L281.2,180.5" fill="none" stroke="#3B7A9E" stroke-width="2.6"/>
+<path d="M281.2,180.5 L389.8,179.0 L498.5,150.3 L607.1,141.0" fill="none" stroke="#3B7A9E" stroke-width="2.4" stroke-dasharray="5,3"/>
+<path d="M64.0,252.9 L281.2,198.7 L498.5,146.3 L607.1,122.6" fill="none" stroke="#C0392B" stroke-width="2.4"/>
+<path d="M64.0,252.9 L281.2,234.4 L498.5,209.5 L715.7,205.7" fill="none" stroke="#229954" stroke-width="2.4"/>
+<line x1="607.0769230769231" y1="141.0" x2="607.0769230769231" y2="121.2" stroke="#C0392B" stroke-width="1.5" stroke-dasharray="3,2"/>
+<circle cx="607.0769230769231" cy="116.2" r="5" fill="#FDEDEC" stroke="#C0392B" stroke-width="2"/>
+<circle cx="172.6" cy="206.6" r="4.5" fill="#3B7A9E" stroke="white" stroke-width="1"/>
+<text x="164.6" y="195.6" text-anchor="end" font-size="10.8" font-weight="bold" fill="#3B7A9E" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">74.8s (+19%)</text>
+<circle cx="281.2" cy="180.5" r="4.5" fill="#3B7A9E" stroke="white" stroke-width="1"/>
+<text x="267.2" y="195.5" text-anchor="end" font-size="10.8" font-weight="bold" fill="#3B7A9E" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">81.7s (+30%)</text>
+<polygon points="389.8,173.5 395.3,179.0 389.8,184.5 384.3,179.0" fill="white" stroke="#3B7A9E" stroke-width="2"/>
+<text x="381.8" y="168.0" text-anchor="end" font-size="10.8" font-weight="bold" fill="#3B7A9E" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">82.1s (+31%)</text>
+<polygon points="498.5,144.8 504.0,150.3 498.5,155.8 493.0,150.3" fill="white" stroke="#3B7A9E" stroke-width="2"/>
+<text x="490.5" y="168.3" text-anchor="end" font-size="10.8" font-weight="bold" fill="#3B7A9E" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">89.6s (+43%)</text>
+<polygon points="607.1,135.5 612.6,141.0 607.1,146.5 601.6,141.0" fill="white" stroke="#3B7A9E" stroke-width="2"/>
+<text x="595.1" y="166.0" text-anchor="end" font-size="10.8" font-weight="bold" fill="#3B7A9E" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">92.1s (+47%)</text>
+<circle cx="281.2" cy="198.7" r="4.5" fill="#C0392B" stroke="white" stroke-width="1"/>
+<text x="287.2" y="217.7" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#C0392B" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">76.9s (+23%)</text>
+<circle cx="498.5" cy="146.3" r="4.5" fill="#C0392B" stroke="white" stroke-width="1"/>
+<text x="512.5" y="133.3" text-anchor="start" font-size="10.8" font-weight="bold" fill="#C0392B" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">90.7s (+45%)</text>
+<circle cx="607.1" cy="122.6" r="4.5" fill="#C0392B" stroke="white" stroke-width="1"/>
+<text x="621.1" y="137.6" text-anchor="start" font-size="10.8" font-weight="bold" fill="#C0392B" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">96.9s (+55%)</text>
+<circle cx="281.2" cy="234.4" r="4.5" fill="#229954" stroke="white" stroke-width="1"/>
+<text x="281.2" y="253.4" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#229954" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">67.5s (+8%)</text>
+<circle cx="498.5" cy="209.5" r="4.5" fill="#229954" stroke="white" stroke-width="1"/>
+<text x="498.5" y="228.5" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#229954" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">74.1s (+18%)</text>
+<circle cx="715.7" cy="205.7" r="4.5" fill="#229954" stroke="white" stroke-width="1"/>
+<text x="715.7" y="193.7" text-anchor="middle" font-size="10.8" font-weight="bold" fill="#229954" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">75.1s (+20%)</text>
+<circle cx="64.0" cy="252.9" r="4.5" fill="#2C3E50"/>
+<text x="74.0" y="267.9" font-size="10.8" font-weight="bold" fill="#2C3E50" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">基线 62.7s</text>
+<text x="621.1" y="115.2" font-size="10.8" font-weight="bold" fill="#C0392B" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">8核配额 98.6s (+57%)</text>
+<text x="619.1" y="126.2" font-size="10" fill="#C0392B" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">（限流归零反而更慢）</text>
+<text x="64" y="344" font-size="12" font-weight="bold" fill="#2C3E50">尾部体验：P95（秒）与 90s SLO 达标率</text>
+<line x1="64" y1="465.6" x2="770" y2="465.6" stroke="#eee"/>
+<text x="56" y="469.6" text-anchor="end" fill="#555">60s</text>
+<line x1="64" y1="431.9" x2="770" y2="431.9" stroke="#eee"/>
+<text x="56" y="435.9" text-anchor="end" fill="#555">80s</text>
+<line x1="64" y1="398.1" x2="770" y2="398.1" stroke="#eee"/>
+<text x="56" y="402.1" text-anchor="end" fill="#555">100s</text>
+<line x1="64" y1="364.4" x2="770" y2="364.4" stroke="#eee"/>
+<text x="56" y="368.4" text-anchor="end" fill="#555">120s</text>
+<line x1="64" y1="415.0" x2="770" y2="415.0" stroke="#C0392B" stroke-width="1.1" stroke-dasharray="2,3"/>
+<path d="M64.0,459.3 L172.6,429.2 L281.2,421.5 L389.8,425.3 L498.5,409.9 L607.1,410.6" fill="none" stroke="#3B7A9E" stroke-width="1.6" stroke-opacity="0.75"/>
+<circle cx="172.6" cy="429.2" r="3.8" fill="#3B7A9E" fill-opacity="0.85"/>
+<text x="168.6" y="444.2" text-anchor="middle" font-size="10" fill="#555" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">81.6s</text>
+<circle cx="281.2" cy="421.5" r="3.8" fill="#3B7A9E" fill-opacity="0.85"/>
+<text x="269.2" y="436.5" text-anchor="end" font-size="10" fill="#555" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">86.1s</text>
+<polygon points="389.8,420.8 394.3,425.3 389.8,429.8 385.3,425.3" fill="white" stroke="#3B7A9E" stroke-width="1.6"/>
+<text x="383.8" y="417.3" text-anchor="middle" font-size="10" fill="#555" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">83.9s</text>
+<polygon points="498.5,405.4 503.0,409.9 498.5,414.4 494.0,409.9" fill="white" stroke="#3B7A9E" stroke-width="1.6"/>
+<text x="510.5" y="402.9" text-anchor="start" font-size="10" fill="#C0392B" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">93.0s</text>
+<polygon points="607.1,406.1 611.6,410.6 607.1,415.1 602.6,410.6" fill="white" stroke="#3B7A9E" stroke-width="1.6"/>
+<text x="597.1" y="425.6" text-anchor="end" font-size="10" fill="#C0392B" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">92.6s</text>
+<path d="M64.0,459.3 L281.2,424.5 L498.5,367.4 L607.1,387.7" fill="none" stroke="#C0392B" stroke-width="1.6" stroke-opacity="0.75"/>
+<circle cx="281.2" cy="424.5" r="3.8" fill="#C0392B" fill-opacity="0.85"/>
+<text x="293.2" y="417.5" text-anchor="start" font-size="10" fill="#555" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">84.4s</text>
+<circle cx="498.5" cy="367.4" r="3.8" fill="#C0392B" fill-opacity="0.85"/>
+<text x="510.5" y="362.4" text-anchor="start" font-size="10" fill="#555" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">118.2s</text>
+<circle cx="607.1" cy="387.7" r="3.8" fill="#C0392B" fill-opacity="0.85"/>
+<text x="619.1" y="383.7" text-anchor="start" font-size="10" fill="#C0392B" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">106.2s</text>
+<path d="M64.0,459.3 L281.2,443.6 L498.5,437.6 L715.7,436.6" fill="none" stroke="#229954" stroke-width="1.6" stroke-opacity="0.75"/>
+<circle cx="281.2" cy="443.6" r="3.8" fill="#229954" fill-opacity="0.85"/>
+<text x="281.2" y="458.6" text-anchor="middle" font-size="10" fill="#555" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">73.0s</text>
+<circle cx="498.5" cy="437.6" r="3.8" fill="#229954" fill-opacity="0.85"/>
+<text x="498.5" y="452.6" text-anchor="middle" font-size="10" fill="#555" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">76.6s</text>
+<circle cx="715.7" cy="436.6" r="3.8" fill="#229954" fill-opacity="0.85"/>
+<text x="715.7" y="428.6" text-anchor="middle" font-size="10" fill="#555" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">77.2s</text>
+<text x="172.6" y="490.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#777">6/6</text>
+<text x="281.2" y="490.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#777">6/6</text>
+<text x="389.8" y="490.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#777">2/2</text>
+<text x="474.5" y="490.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#777">2/2</text>
+<text x="498.5" y="490.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#777">2/6</text>
+<text x="522.5" y="490.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#777">6/6</text>
+<text x="592.1" y="490.0" text-anchor="middle" font-size="10" font-weight="bold" fill="#3B7A9E">0/2</text>
+<text x="622.1" y="490.0" text-anchor="middle" font-size="10" font-weight="bold" fill="#C0392B">0/6</text>
+<text x="715.7" y="490.0" text-anchor="middle" font-size="10" font-weight="normal" fill="#777">6/6</text>
+<text x="56" y="490.0" text-anchor="end" font-size="10" fill="#777">SLO</text>
+<circle cx="607.0769230769231" cy="397.3" r="4" fill="#FDEDEC" stroke="#C0392B" stroke-width="1.6"/>
+<text x="619.1" y="402.3" font-size="10" fill="#C0392B" style="paint-order:stroke;stroke:#ffffff;stroke-width:3px;stroke-linejoin:round">100.5s (0/2)</text>
+<line x1="64.0" y1="282" x2="64.0" y2="286" stroke="#ccc"/>
+<text x="64.0" y="508.0" text-anchor="middle" font-size="11.5" fill="#333">0</text>
+<line x1="172.6" y1="282" x2="172.6" y2="286" stroke="#ccc"/>
+<text x="172.6" y="508.0" text-anchor="middle" font-size="11.5" fill="#333">1</text>
+<line x1="281.2" y1="282" x2="281.2" y2="286" stroke="#ccc"/>
+<text x="281.2" y="508.0" text-anchor="middle" font-size="11.5" fill="#333">2</text>
+<line x1="389.8" y1="282" x2="389.8" y2="286" stroke="#ccc"/>
+<text x="389.8" y="508.0" text-anchor="middle" font-size="11.5" fill="#333">3</text>
+<line x1="498.5" y1="282" x2="498.5" y2="286" stroke="#ccc"/>
+<text x="498.5" y="508.0" text-anchor="middle" font-size="11.5" fill="#333">4</text>
+<line x1="607.1" y1="282" x2="607.1" y2="286" stroke="#ccc"/>
+<text x="607.1" y="508.0" text-anchor="middle" font-size="11.5" fill="#333">5</text>
+<line x1="715.7" y1="282" x2="715.7" y2="286" stroke="#ccc"/>
+<text x="715.7" y="508.0" text-anchor="middle" font-size="11.5" fill="#333">6</text>
+<text x="417.0" y="526.0" text-anchor="middle" font-size="12" fill="#333">扰邻沙箱数量（个，每沙箱 2vCPU / 2GiB）</text>
+<text x="460.0" y="562" text-anchor="middle" font-size="10.5" fill="#666">注：实心点 = M7 正式实验（3 轮 × 2 任务，n=6）；空心菱形 = M7b 探针（1 轮 × 2 任务，n=2）。fsync 与内存带宽未测格以直线连接实测点。</text>
+<text x="460.0" y="578" text-anchor="middle" font-size="10.5" fill="#666">绑核仅隔离物理核执行时间，无法隔离共享 L3 / 内存总线与整机功耗墙；8 核配额为临时对照（测后已恢复 6 核）。</text>
+</svg>
